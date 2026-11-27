@@ -34,6 +34,9 @@ export const metadata: Metadata = {
   // Keep it: Meta can re-check the domain, and removing this can un-verify it.
   other: {
     "facebook-domain-verification": "5ai92fwc5pdtoy6zwvhlx4a7a03pwe",
+    // Google AdSense site verification (publisher pub-9511917277405501). /privacy
+    // carries the ad-cookie disclosure AdSense requires; keep the two together.
+    "google-adsense-account": "ca-pub-9511917277405501",
   },
   openGraph: {
     title: SITE_TITLE,
@@ -60,6 +63,15 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${interTight.variable} h-full antialiased`}
     >
+      <head>
+        {/* Google AdSense. async: never blocks first paint. Which pages actually show
+            ads is set in AdSense (Auto ads), not here. */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9511917277405501"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-full bg-background text-foreground">
         {/* Without script, entrance animations would leave content at their start
             state; show everything in place instead. */}

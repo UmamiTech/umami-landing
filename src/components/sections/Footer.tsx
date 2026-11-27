@@ -5,7 +5,7 @@ import { APP_URL } from "@/lib/app";
 /**
  * Every href here must resolve. The routes that exist are "/", the keyword pages
  * in src/lib/landingPages.ts, and the /store/* rewrite; anything else is a 404.
- * Privacy points at the real policy the app serves. "#try" works on every page
+ * Privacy is this site's own policy (/privacy; it links on to the app's). "#try" works on every page
  * because each page renders the TryUmami section.
  */
 const cols = [
@@ -36,7 +36,7 @@ const cols = [
       { label: "Try the demo", href: `${APP_URL}/menu/demo` },
       { label: "How to set up a QR menu", href: "/how-to-set-up-a-qr-menu" },
       { label: "Start free", href: "/free-trial" },
-      { label: "Privacy", href: `${APP_URL}/privacy` },
+      { label: "Privacy", href: "/privacy" },
     ],
   },
 ];
