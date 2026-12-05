@@ -37,7 +37,7 @@ export default function Section({
           <div className={cn("mb-12 md:mb-16 max-w-3xl", align === "center" && "mx-auto text-center")}>
             <Headline lines={title} className="text-[40px] md:text-[72px]" />
             {lede && (
-              <p className={cn("mt-8 max-w-xl text-[18px] md:text-[21px] leading-[1.5] text-muted", align === "center" && "mx-auto")}>
+              <p className={cn("mt-8 max-w-xl text-[18px] md:text-[24px] leading-[1.5] text-muted", align === "center" && "mx-auto")}>
                 {lede}
               </p>
             )}

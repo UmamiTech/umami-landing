@@ -28,11 +28,11 @@ export default function Customers({ customers, orders }: { customers: Customer[]
       <Container>
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 id="customers-title" className="text-[36px]">
+            <h2 id="customers-title" className="text-[32px]">
               In these kitchens tonight.
             </h2>
             {orders && orders.last30Days >= MIN_ORDERS_TO_SHOW && (
-              <p className="mt-3 text-[18px] leading-[1.45]">
+              <p className="mt-4 text-[18px] leading-[1.45]">
                 <span className="font-semibold tabular-nums">{orders.last30Days.toLocaleString("en-US")}</span>{" "}
                 orders in the last 30 days,{" "}
                 <span className="tabular-nums">{orders.allTime.toLocaleString("en-US")}</span> in all.
@@ -43,8 +43,8 @@ export default function Customers({ customers, orders }: { customers: Customer[]
             {customers.length > 0 ? (
               <ul className="flex flex-wrap items-center gap-x-10 gap-y-6">
                 <li>
-                  <span className="flex items-center gap-3">
-                    <span className="grid size-14 place-items-center rounded-[14px] bg-white font-display text-[24px] text-[#121212]" aria-hidden="true">
+                  <span className="flex items-center gap-4">
+                    <span className="grid size-14 place-items-center rounded-[16px] bg-white font-display text-[24px] text-[#121212]" aria-hidden="true">
                       K
                     </span>
                     <span className="text-[16px] font-medium">{KALEI_ENTRY.name}</span>
@@ -52,13 +52,13 @@ export default function Customers({ customers, orders }: { customers: Customer[]
                 </li>
                 {customers.map((c) => {
                   const body = (
-                    <span className="flex items-center gap-3">
+                    <span className="flex items-center gap-4">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={c.logoUrl}
                         alt=""
                         loading="lazy"
-                        className="size-14 rounded-[14px] bg-white object-cover"
+                        className="size-14 rounded-[16px] bg-white object-cover"
                       />
                       <span className="text-[16px] font-medium">{c.name}</span>
                     </span>

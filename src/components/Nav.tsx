@@ -65,21 +65,47 @@ export default function Nav() {
     };
   }, [open]);
 
+  // One primary button per screen. While a section's own primary action is in
+  // view below the bar, the bar's "Try free" steps down to a quiet button
+  // (globals.css reads data-primary). Before this runs, CSS makes the same call
+  // for a page whose first section carries a primary, so nothing flips on load.
+  useEffect(() => {
+    const targets = document.querySelectorAll("main [data-primary]");
+    const root = document.documentElement;
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) seen.add(e.target);
+          else seen.delete(e.target);
+        }
+        root.dataset.primary = seen.size ? "on" : "off";
+      },
+      { rootMargin: "-72px 0px 0px 0px" },
+    );
+    targets.forEach((el) => io.observe(el));
+    if (!targets.length) root.dataset.primary = "off";
+    return () => {
+      io.disconnect();
+      delete root.dataset.primary;
+    };
+  }, []);
+
   const close = () => setOpen(false);
 
   return (
     <header
       className={cn(
         "site-header fixed inset-x-0 top-0 z-50",
-        scrolled && !open && "shadow-[0_1px_0_rgba(0,0,0,0.06)]", // taste-skill-ignore: the sticky bar is the one surface that floats
+        scrolled && !open && "shadow-[0_1px_0_rgba(0,0,0,0.1)]", // taste-skill-ignore: the sticky bar is the one surface that floats
       )}
     >
       <Container className="flex h-[72px] items-center justify-between gap-6">
-        <a href="/" className="flex items-center gap-2.5" aria-label="Umami home">
-          <BrandIcon className="size-9" />
+        <a href="/" className="logo-press flex items-center gap-2" aria-label="Umami home">
+          <BrandIcon className="size-10" />
           <span className="text-[24px] font-semibold tracking-[-0.02em] text-brand-ink">umami</span>
         </a>
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-6 whitespace-nowrap lg:flex xl:gap-8" aria-label="Main">
           {links.map((l) => (
             <a key={l.href} href={l.href} className="text-[16px] hover:text-brand-ink transition-colors">
               {l.label}
@@ -87,10 +113,10 @@ export default function Nav() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a href="https://app.umami.com.ph" className="hidden px-3 text-[16px] hover:text-brand-ink lg:inline">
+          <a href="https://app.umami.com.ph" className="hidden whitespace-nowrap px-2 text-[16px] transition-colors hover:text-brand-ink lg:inline xl:px-4">
             Sign in
           </a>
-          <Button href="#try" className="nav-cta min-h-11 px-5">
+          <Button href="#try" className="nav-cta whitespace-nowrap">
             Try free
           </Button>
           <button
@@ -100,7 +126,7 @@ export default function Nav() {
             aria-expanded={open}
             aria-controls="site-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="-mr-2 grid size-11 place-items-center rounded-full transition-[background-color,scale] duration-150 hover:bg-black/5 active:scale-90 active:duration-75 lg:hidden"
+            className="press -mr-2 grid size-12 place-items-center rounded-full hover:bg-black/5 lg:hidden"
           >
             {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
           </button>
@@ -135,17 +161,17 @@ export default function Nav() {
               animate={{ y: 0 }}
               exit={{ y: "-100%" }}
               transition={SHEET}
-              className="border-t border-black/[0.06] bg-background pb-6 text-[#121212]"
+              className="bg-background pb-6 text-[#121212]"
             >
               <Container>
                 <nav aria-label="Main">
-                  <ul className="divide-y divide-black/[0.06]">
+                  <ul>
                     {links.map((l) => (
                       <li key={l.href}>
                         <a
                           href={l.href}
                           onClick={close}
-                          className="flex min-h-14 items-center text-[22px] font-medium tracking-[-0.01em] transition-colors active:text-brand-ink"
+                          className="flex min-h-14 items-center text-[24px] font-medium tracking-[-0.01em] transition-colors active:text-brand-ink"
                         >
                           {l.label}
                         </a>

@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-12">
-      <h2 className="text-[24px] md:text-[28px]">{title}</h2>
-      <div className="mt-4 space-y-4 text-[17px] leading-[1.6] text-muted">{children}</div>
+      <h2 className="text-[24px] md:text-[32px]">{title}</h2>
+      <div className="mt-4 space-y-4 text-[18px] leading-[1.6] text-muted">{children}</div>
     </section>
   );
 }
@@ -37,9 +37,9 @@ export default function Page() {
       <main data-chapter="orange" className="chapter-orange pt-36 pb-24 md:pt-44">
         <Container>
           <div className="max-w-3xl">
-            <h1 className="text-[34px] sm:text-[48px]">Privacy Policy</h1>
-            <p className="mt-6 text-[17px] text-muted">Last updated 28 November 2026</p>
-            <p className="mt-6 text-[19px] leading-[1.5] text-muted">
+            <h1 className="text-[32px] sm:text-[48px]">Privacy Policy</h1>
+            <p className="mt-6 text-[16px] text-muted">Last updated 28 November 2026</p>
+            <p className="mt-6 text-[18px] leading-[1.5] text-muted">
               This policy covers the website umami.com.ph, run by Umami Technologies, Inc., Quezon City,
               Philippines. If you use the Umami app as a restaurant or a diner, the{" "}
               <a className={link} href={`${APP_URL}/privacy`}>app&rsquo;s privacy policy</a> applies to that.

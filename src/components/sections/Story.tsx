@@ -13,18 +13,18 @@ const beats = [
 
 export default function Story() {
   return (
-    <section id="story" data-chapter="white" className="chapter-white relative scroll-mt-20 py-24 md:py-40">
+    <section id="story" data-chapter="paper" className="chapter-paper relative scroll-mt-20 py-24 md:py-40">
       <Container>
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
-            <Headline lines={["Built on a", "restaurant floor."]} className="text-[40px] md:text-[72px]" />
+            <Headline lines={["Built on a", "restaurant floor."]} className="text-[40px] md:text-[72px] lg:text-[48px] xl:text-[72px]" />
             <div className="mt-12">
               <blockquote className="max-w-lg text-[24px] leading-[1.35] lg:text-[32px]">
                 &ldquo;In 2018 I opened a restaurant. By 2022 I had built the software I wished it had
                 from day one.&rdquo;
               </blockquote>
-              <div className="mt-6 flex items-center gap-3">
-                <BrandIcon className="size-11" />
+              <div className="mt-6 flex items-center gap-4">
+                <BrandIcon className="size-12" />
                 <div className="text-[16px] leading-tight">
                   <div className="font-semibold">Sean Lim</div>
                   <div className="text-muted">Founder, Umami</div>
@@ -37,11 +37,11 @@ export default function Story() {
             {beats.map((b, i) => (
               <li key={b.year} className={i ? "mt-10" : ""}>
                 <div>
-                  <div className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
-                    <div className="pt-1 text-[16px] font-medium tabular-nums text-brand-ink">{b.year}</div>
+                  <div className="grid grid-cols-[7.5rem_1fr] items-baseline gap-4 md:grid-cols-[9rem_1fr]">
+                    <div className="text-[16px] font-medium tabular-nums text-brand-ink">{b.year}</div>
                     <div>
-                      <h3 className="text-[21px] font-semibold leading-tight">{b.title}</h3>
-                      <p className="mt-1.5 text-[18px] text-muted">{b.body}</p>
+                      <h3 className="text-[18px] font-semibold leading-tight">{b.title}</h3>
+                      <p className="mt-2 text-[18px] text-muted">{b.body}</p>
                     </div>
                   </div>
                 </div>

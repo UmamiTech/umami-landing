@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter_Tight } from "next/font/google";
+import { Archivo, Fraunces } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 // Saved output of the Tweaks design panel. Imported after globals.css so it wins.
@@ -16,11 +16,10 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-// Text: Inter Tight.
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
+// Text: Archivo, the house body face. One variable file covers 400 to 600.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -61,7 +60,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${interTight.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${archivo.variable} h-full antialiased`}
     >
       <head>
         {/* Google AdSense. async: never blocks first paint. Which pages actually show

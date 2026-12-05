@@ -8,6 +8,7 @@ import Reveal from "../ui/Reveal";
 import Button from "../ui/Button";
 import { QRCodeSVG } from "qrcode.react";
 import FoodCheck, { type FoodCheckValue } from "../ui/FoodCheck";
+import { LogoSuccess } from "../ui/Success";
 import { APP_URL, DEMO_MENU_URL } from "@/lib/app";
 
 export default function TryUmami({ showReel = true }: { showReel?: boolean }) {
@@ -87,8 +88,8 @@ export default function TryUmami({ showReel = true }: { showReel?: boolean }) {
           )}
 
           <Reveal className={showReel ? "lg:col-span-4" : "lg:col-span-5"}>
-            <h3 className="text-[26px] font-semibold leading-tight">Order from the demo restaurant</h3>
-            <p className="mt-3 max-w-sm text-[18px] text-muted">
+            <h3 className="text-[24px] font-semibold leading-tight">Order from the demo restaurant</h3>
+            <p className="mt-2 max-w-sm text-[18px] text-muted">
               A real menu at Umami Demo Kitchen, a made-up Filipino restaurant. No account, no staff to
               bother. Your ticket shows up on the kitchen screen on our homepage.
             </p>
@@ -97,7 +98,7 @@ export default function TryUmami({ showReel = true }: { showReel?: boolean }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open the demo menu"
-              className="mt-8 inline-block rounded-[20px] bg-white p-5"
+              className="mt-8 inline-block rounded-[24px] bg-white p-6"
             >
               <QRCodeSVG value={DEMO_MENU_URL} size={184} level="M" fgColor="#121212" />
             </a>
@@ -114,32 +115,33 @@ export default function TryUmami({ showReel = true }: { showReel?: boolean }) {
           </Reveal>
 
           <Reveal delay={0.08} className={showReel ? "lg:col-span-5" : "lg:col-span-6 lg:col-start-7"}>
-            <h3 className="text-[26px] font-semibold leading-tight">Start your own restaurant, free</h3>
-            <p className="mt-3 max-w-md text-[18px] text-muted">
-              We set up your restaurant and email you an owner login. No card, no sales call.
+            <h3 className="text-[24px] font-semibold leading-tight">Start your own restaurant, free</h3>
+            <p className="mt-2 max-w-md text-[18px] text-muted">
+              We set up your restaurant and email you an owner login. It takes about a minute. No
+              card, no sales call.
             </p>
 
             {!submitted ? (
               <form onSubmit={submit} className="mt-8 max-w-md space-y-4">
                 <label className="block">
-                  <span className="mb-1.5 block text-[16px] font-medium">Restaurant name, if you have one</span>
+                  <span className="mb-2 block text-[16px] font-medium">Restaurant name, if you have one</span>
                   <input
                     type="text"
                     placeholder="Lola's Kitchen"
                     value={restaurant}
                     onChange={(e) => setRestaurant(e.target.value)}
-                    className="h-12 w-full rounded-xl border border-black/15 bg-white px-4 text-[16px] outline-none placeholder:text-[#8a8a8a] focus:border-foreground"
+                    className="h-12 w-full rounded-lg border border-line bg-white px-4 text-[16px] outline-none placeholder:text-[#767676] focus:border-foreground"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-[16px] font-medium">Your email</span>
+                  <span className="mb-2 block text-[16px] font-medium">Your email</span>
                   <input
                     type="email"
                     placeholder="you@yourrestaurant.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="h-12 w-full rounded-xl border border-black/15 bg-white px-4 text-[16px] outline-none placeholder:text-[#8a8a8a] focus:border-foreground"
+                    className="h-12 w-full rounded-lg border border-line bg-white px-4 text-[16px] outline-none placeholder:text-[#767676] focus:border-foreground"
                   />
                 </label>
                 <FoodCheck onChange={setCheck} refreshKey={checkKey} />
@@ -156,9 +158,11 @@ export default function TryUmami({ showReel = true }: { showReel?: boolean }) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-8 max-w-md rounded-[20px] bg-white p-6"
+                className="mt-8 max-w-md rounded-[24px] bg-white p-6"
+                role="status"
               >
-                <p className="text-[19px] font-semibold text-[#1f7a46]">Your restaurant is ready.</p>
+                <LogoSuccess className="size-16" />
+                <p className="mt-4 text-[24px] font-semibold">Your restaurant is ready.</p>
                 {/* The explicit {" "} on BOTH sides is load-bearing: JSX strips the
                     leading whitespace of a text node that wraps onto another line. */}
                 <p className="mt-2 text-[18px]">
@@ -223,9 +227,9 @@ function Reel() {
         playsInline
         preload="none"
         aria-label="A 15-second film of Umami: a guest taps to order, the bill updates live, and orders keep going when the internet is down."
-        className="aspect-[9/16] w-full rounded-[28px] bg-kitchen object-cover"
+        className="aspect-[9/16] w-full rounded-[24px] bg-kitchen object-cover"
       />
-      <figcaption className="mt-3 text-[14px] text-muted">Umami in 15 seconds.</figcaption>
+      <figcaption className="mt-4 text-[16px] text-muted">Umami in 15 seconds.</figcaption>
     </figure>
   );
 }

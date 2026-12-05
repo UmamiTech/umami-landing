@@ -83,12 +83,12 @@ export default function LandingPage({ slug }: { slug: string }) {
         {/* Hero */}
         <section data-chapter="orange" className="chapter-orange relative pt-36 pb-16 md:pt-44 md:pb-24">
           <Container>
-            <div className="max-w-4xl">
-              <h1 className="text-[34px] sm:text-[48px] lg:text-[64px]">{p.h1}</h1>
-              <p className="mt-8 max-w-2xl text-[19px] leading-[1.5] text-muted md:text-[21px]">{p.lede}</p>
-              <div className="mt-10 flex flex-wrap gap-3">
+            <div className="max-w-5xl">
+              <h1 className="text-[32px] sm:text-[48px] xl:text-[72px]">{p.h1}</h1>
+              <p className="mt-8 max-w-2xl text-[18px] leading-[1.5] text-muted md:text-[24px]">{p.lede}</p>
+              <div className="mt-10 flex flex-wrap gap-4">
                 <Button href="#try" variant="dark">Try free</Button>
-                <Button href="https://app.umami.com.ph/menu/demo" className="bg-white text-foreground hover:bg-[#fff3e6]" external>
+                <Button href="https://app.umami.com.ph/menu/demo" variant="secondary" external>
                   Order from the demo
                 </Button>
               </div>
@@ -103,17 +103,20 @@ export default function LandingPage({ slug }: { slug: string }) {
               <div className="space-y-14 lg:col-span-7">
                 {p.sections.map((s) => (
                   <Reveal key={s.heading}>
-                    <h2 className="text-[30px] md:text-[38px]">{s.heading}</h2>
+                    <h2 className="text-[32px] md:text-[40px]">{s.heading}</h2>
                     {s.body?.map((para, i) => (
-                      <p key={i} className="mt-5 text-[18px] leading-[1.6]">
+                      <p key={i} className="mt-6 text-[18px] leading-[1.6]">
                         {para}
                       </p>
                     ))}
                     {s.bullets && (
-                      <ul className="mt-5 space-y-3">
+                      <ul className="mt-6 space-y-4">
                         {s.bullets.map((b) => (
-                          <li key={b} className="flex gap-3 text-[18px] leading-[1.55]">
-                            <span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                          <li key={b} className="flex gap-4 text-[18px] leading-[1.55]">
+                            {/* One text line tall, so the dot centres on the first line. */}
+                            <span className="flex h-[1.55em] shrink-0 items-center" aria-hidden="true">
+                              <span className="size-2 rounded-full bg-brand" />
+                            </span>
                             <span>{b}</span>
                           </li>
                         ))}
@@ -124,13 +127,13 @@ export default function LandingPage({ slug }: { slug: string }) {
               </div>
 
               <aside className="lg:col-span-4 lg:col-start-9">
-                <Reveal className="rounded-[24px] bg-paper p-7 lg:sticky lg:top-28">
-                  <h2 className="font-sans text-[22px] font-semibold tracking-normal">See it running</h2>
-                  <p className="mt-2 text-[17px] text-muted">These restaurants take orders on Umami every day:</p>
+                <Reveal className="rounded-[24px] bg-paper p-8 lg:sticky lg:top-28">
+                  <h2 className="font-sans text-[24px] font-semibold leading-tight tracking-normal">See it running</h2>
+                  <p className="mt-2 text-[16px] text-muted">These restaurants take orders on Umami every day:</p>
                   <ul className="mt-4 space-y-2">
                     {PROOF_LINKS.map((l) => (
                       <li key={l.href}>
-                        <a href={l.href} className="text-[17px] font-medium text-brand-ink underline decoration-2 underline-offset-4">
+                        <a href={l.href} className="text-[16px] font-medium text-brand-ink underline decoration-2 underline-offset-4">
                           {l.label}
                         </a>
                       </li>
@@ -143,13 +146,13 @@ export default function LandingPage({ slug }: { slug: string }) {
                           <div className="relative aspect-square">
                             <Image src={d.photo} alt={d.name} fill sizes="160px" className="dish object-contain" />
                           </div>
-                          <p className="mt-1 text-[14px] leading-snug">
+                          <p className="mt-2 text-[16px] leading-snug">
                             {d.name}, {money(d.price)}
                           </p>
                         </li>
                       ))}
                     </ul>
-                    <figcaption className="mt-4 text-[14px] text-muted">
+                    <figcaption className="mt-4 text-[16px] text-muted">
                       Ordered from the table on Umami at {DISH_SOURCES}.
                     </figcaption>
                   </figure>
@@ -165,18 +168,18 @@ export default function LandingPage({ slug }: { slug: string }) {
         <section className="relative pb-24 md:pb-32">
           <Container>
             <div className="max-w-3xl">
-              <h2 className="text-[38px] md:text-[48px]">Questions</h2>
-              <div className="mt-10 space-y-3">
+              <h2 className="text-[32px] md:text-[40px]">Questions</h2>
+              <div className="mt-10 space-y-2">
                 {p.faqs.map((f, i) => (
                   <Reveal key={f.q} delay={Math.min(i, 4) * 0.05}>
-                  <details className="group rounded-[20px] bg-paper px-6 py-5">
-                    <summary className="flex cursor-pointer list-none justify-between gap-6 text-[19px] font-semibold">
+                  <details className="group rounded-[24px] bg-paper px-6 py-6">
+                    <summary className="flex cursor-pointer list-none justify-between gap-6 text-[18px] font-semibold">
                       {f.q}
-                      <span className="text-[24px] leading-none text-brand-ink transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                      <span className="text-[24px] leading-none text-brand-ink transition-transform duration-200 ease-out group-open:rotate-45" aria-hidden="true">
                         +
                       </span>
                     </summary>
-                    <p className="mt-3 text-[18px] leading-[1.6]">{f.a}</p>
+                    <p className="mt-4 text-[18px] leading-[1.6]">{f.a}</p>
                   </details>
                   </Reveal>
                 ))}
@@ -190,8 +193,8 @@ export default function LandingPage({ slug }: { slug: string }) {
         {/* Related pages */}
         <section className="relative py-20">
           <Container>
-            <h2 className="font-sans text-[22px] font-semibold tracking-normal">Read next</h2>
-            <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+            <h2 className="font-sans text-[24px] font-semibold leading-tight tracking-normal">Read next</h2>
+            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
               {RELATED.filter((r) => r.slug !== p.slug).map((r) => (
                 <li key={r.slug}>
                   <a href={`/${r.slug}`} className="text-[18px] text-brand-ink underline decoration-2 underline-offset-4">

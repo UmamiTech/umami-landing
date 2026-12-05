@@ -32,9 +32,11 @@ export default async function Home() {
         <Journey />
         <OwnerSoldOut />
         <Fights />
+        {/* The founder's story earns the price; the page then ends on the two
+            things a visitor can do: start free, or talk to a person. */}
+        <Story />
         <Pricing />
         <TryUmami />
-        <Story />
         <Contact />
       </main>
       <Footer />

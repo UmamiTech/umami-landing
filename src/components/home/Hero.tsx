@@ -17,18 +17,18 @@ export default function Hero({ live, dishes }: { live: boolean; dishes: string[]
               as="h1"
               onLoad
               lines={["Scan. Order.", "It's cooking."]}
-              className="text-[52px] sm:text-[72px] lg:text-[96px]"
+              className="text-[48px] sm:text-[72px] xl:text-[96px]"
             />
             <p
               style={{ animationDelay: "0.3s" }}
-              className="rise-in mt-8 max-w-[34rem] text-[18px] leading-[1.5] text-muted md:text-[21px]"
+              className="rise-in mt-8 max-w-[34rem] text-[18px] leading-[1.5] text-muted md:text-[24px]"
             >
               Umami is QR ordering for restaurants. Guests order from their own phone, the kitchen
               gets the ticket, and your POS stays exactly where it is.
             </p>
-            <div style={{ animationDelay: "0.4s" }} className="rise-in mt-10 flex flex-wrap gap-3">
+            <div style={{ animationDelay: "0.4s" }} className="rise-in mt-10 flex flex-wrap gap-4">
               <Button href="#try" variant="dark">Try free</Button>
-              <Button href="#pricing" className="bg-white text-foreground hover:bg-[#fff3e6]">
+              <Button href="#pricing" variant="secondary">
                 See pricing
               </Button>
             </div>
@@ -40,7 +40,7 @@ export default function Hero({ live, dishes }: { live: boolean; dishes: string[]
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open the demo menu"
-                className="shrink-0 rounded-[14px] bg-white p-3"
+                className="shrink-0 rounded-[16px] bg-white p-4"
               >
                 <QRCodeSVG value={DEMO_MENU_URL} size={112} level="M" bgColor="#ffffff" fgColor="#121212" />
               </a>
@@ -67,7 +67,7 @@ export default function Hero({ live, dishes }: { live: boolean; dishes: string[]
             </div>
           </div>
 
-          <div style={{ animationDelay: "0.2s" }} className="rise-in h-[540px] lg:col-span-6 lg:h-[580px]">
+          <div style={{ animationDelay: "0.2s" }} className="rise-in h-[544px] lg:col-span-6 lg:h-[576px]">
             <KitchenBoard live={live} dishes={dishes} />
           </div>
         </div>

@@ -18,11 +18,11 @@ export default function Fights() {
     <section id="why" data-chapter="orange" className="chapter-orange relative scroll-mt-20 py-24 md:py-40">
       <Container>
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-6">
             <div className="lg:sticky lg:top-28">
-              <Headline lines={["Nightly fights,", "settled."]} className="text-[40px] md:text-[72px] lg:text-[64px]" />
+              <Headline lines={["Nightly fights,", "settled."]} className="text-[40px] md:text-[72px] lg:text-[48px] xl:text-[72px]" />
               <Reveal from="scale" className="mt-12">
-                <figure>
+                <figure className="max-w-[480px]">
                   <div className="relative aspect-square overflow-hidden rounded-[24px] bg-white p-6">
                     <Image
                       src="/photos/tenderloin-steak.webp"
@@ -32,7 +32,7 @@ export default function Fights() {
                       className="object-contain p-6"
                     />
                   </div>
-                  <figcaption className="mt-3 text-[14px] text-muted">
+                  <figcaption className="mt-4 text-[16px] text-muted">
                     Tenderloin Steak with Truffle Mashed Potato, from the {KALEI} menu.
                   </figcaption>
                 </figure>
@@ -40,12 +40,12 @@ export default function Fights() {
             </div>
           </div>
 
-          <ul className="lg:col-span-7 lg:pl-8">
+          <ul className="lg:col-span-6 lg:pl-8">
             {FIGHTS.map((f, i) => (
               <li key={f.problem} className={i ? "mt-12 md:mt-16" : ""}>
                 <Reveal>
-                  <p className="text-[18px] text-muted md:text-[21px]">{f.problem}</p>
-                  <p className="mt-2 font-display text-[24px] leading-[1.15] tracking-[-0.02em] md:text-[36px]">
+                  <p className="text-[18px] text-muted">{f.problem}</p>
+                  <p className="mt-2 font-display text-[24px] leading-[1.15] tracking-[-0.02em] md:text-[32px]">
                     {f.answer}
                   </p>
                 </Reveal>

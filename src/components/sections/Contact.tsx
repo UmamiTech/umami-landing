@@ -5,6 +5,7 @@ import { useState } from "react";
 import Container from "../ui/Container";
 import Headline from "../ui/Headline";
 import Button from "../ui/Button";
+import { SuccessTick } from "../ui/Success";
 
 const channels = [
   { label: "Book a 30-minute demo", value: "cal.com/umamitech", href: "https://cal.com/umamitech" },
@@ -13,7 +14,7 @@ const channels = [
 ];
 
 const field =
-  "w-full rounded-xl border border-black/15 bg-white px-4 text-[16px] outline-none placeholder:text-[#8a8a8a] focus:border-foreground";
+  "w-full rounded-lg border border-line bg-paper px-4 text-[16px] outline-none focus:border-foreground";
 
 export default function Contact() {
   const [name, setName] = useState("");
@@ -56,7 +57,7 @@ export default function Contact() {
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
             <Headline lines={["Talk to a person."]} className="text-[40px] md:text-[72px]" />
-            <p className="mt-8 max-w-md text-[18px] leading-[1.5] text-muted md:text-[21px]">
+            <p className="mt-8 max-w-md text-[18px] leading-[1.5] text-muted md:text-[24px]">
               We answer within the hour during Philippine business hours. Pick whichever is easiest.
             </p>
             <ul className="mt-12 space-y-8">
@@ -64,8 +65,8 @@ export default function Contact() {
                 <li key={c.label}>
                   <div>
                     <a href={c.href} target="_blank" rel="noopener noreferrer" className="group block">
-                      <span className="block text-[18px] text-muted">{c.label}</span>
-                      <span className="mt-1 block text-[21px] font-semibold [overflow-wrap:anywhere] sm:text-[26px] tracking-[-0.01em] transition-colors group-hover:text-brand-ink">
+                      <span className="block text-[16px] text-muted">{c.label}</span>
+                      <span className="mt-2 block text-[18px] font-semibold [overflow-wrap:anywhere] sm:text-[24px] tracking-[-0.01em] transition-colors group-hover:text-brand-ink">
                         {c.value}
                       </span>
                     </a>
@@ -76,30 +77,30 @@ export default function Contact() {
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8">
-            <div className="rounded-[24px] bg-white p-7 text-[#121212] md:p-9 [--foreground:#121212] [--muted:#4a4a4a]">
-              <h3 className="text-[26px] font-semibold">Or leave a message</h3>
-              <p className="mt-1 text-[16px] text-muted">Sean, the founder, reads every one.</p>
+            <div className="rounded-[24px] bg-white p-8 text-[#121212] md:p-10 [--foreground:#121212] [--muted:#4a4a4a] [--paper:#f2f2ef] [--brand-ink:#a9500a]">
+              <h3 className="text-[24px] font-semibold">Or leave a message</h3>
+              <p className="mt-2 text-[16px] text-muted">Sean, the founder, reads every one.</p>
               {!sent ? (
-                <form onSubmit={submit} className="mt-7 space-y-4">
+                <form onSubmit={submit} className="mt-8 space-y-4">
                   <label className="block">
-                    <span className="mb-1.5 block text-[16px] font-medium">Name</span>
+                    <span className="mb-2 block text-[16px] font-medium">Name</span>
                     <input value={name} onChange={(e) => setName(e.target.value)} className={`h-12 ${field}`} autoComplete="name" />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-[16px] font-medium">Email</span>
+                    <span className="mb-2 block text-[16px] font-medium">Email</span>
                     <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={`h-12 ${field}`} autoComplete="email" />
                   </label>
                   {/* Optional: a phone number is often the faster way to answer a
                       question, but demanding one costs enquiries. */}
                   <label className="block">
-                    <span className="mb-1.5 block text-[16px] font-medium">Mobile number, optional</span>
+                    <span className="mb-2 block text-[16px] font-medium">Mobile number, optional</span>
                     <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={`h-12 ${field}`} />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-[16px] font-medium">What can we help with?</span>
-                    <textarea required rows={4} value={msg} onChange={(e) => setMsg(e.target.value)} className={`resize-none py-3 ${field}`} />
+                    <span className="mb-2 block text-[16px] font-medium">What can we help with?</span>
+                    <textarea required rows={4} value={msg} onChange={(e) => setMsg(e.target.value)} className={`resize-none py-4 ${field}`} />
                   </label>
-                  <Button type="submit" variant="dark" className="w-full" disabled={sending}>
+                  <Button type="submit" className="w-full" disabled={sending}>
                     {sending ? "Sending…" : "Send message"}
                   </Button>
                   {error && (
@@ -109,13 +110,18 @@ export default function Contact() {
                   )}
                 </form>
               ) : (
-                <motion.p
-                  initial={{ opacity: 0, y: 10 }}
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-7 text-[19px] text-[#1f7a46]"
+                  className="mt-8 flex items-start gap-4"
+                  role="status"
                 >
-                  Thanks{name ? `, ${name}` : ""}. We will reply within the hour.
-                </motion.p>
+                  <SuccessTick className="size-8 shrink-0 text-brand-ink" />
+                  <p className="text-[18px]">
+                    <span className="font-semibold">Sent. Thanks{name ? `, ${name}` : ""}.</span> We will reply
+                    within the hour during Philippine business hours.
+                  </p>
+                </motion.div>
               )}
             </div>
           </div>

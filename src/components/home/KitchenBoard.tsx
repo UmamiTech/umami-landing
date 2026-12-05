@@ -229,19 +229,19 @@ export default function KitchenBoard({ live, dishes }: { live: boolean; dishes: 
   const hasLive = tickets.some((t) => t.live);
 
   return (
-    <div data-ui className="ui-dark flex h-full flex-col rounded-[20px] bg-kitchen text-kitchen-ink">
-      <div className="ui-row flex items-center justify-between gap-4 px-5 py-4">
+    <div data-ui className="ui-dark flex h-full flex-col rounded-[24px] bg-kitchen text-kitchen-ink">
+      <div className="ui-row flex items-center justify-between gap-4 px-4 py-4">
         <div>
-          <div className="text-[15px] font-semibold">Kitchen</div>
-          <div className="text-[13px] text-white/60">Umami Demo Kitchen</div>
+          <div className="text-[16px] font-semibold">Kitchen</div>
+          <div className="text-white/60">Umami Demo Kitchen</div>
         </div>
-        <div className="flex items-center gap-2 text-[13px] text-white/75" aria-live="polite">
+        <div className="flex items-center gap-2 text-white/75" aria-live="polite">
           {connected ? <span className="live-dot" aria-hidden="true" /> : null}
           {connected ? "Connected" : "Sample tickets"}
         </div>
       </div>
 
-      <ul className="flex-1 space-y-3 overflow-hidden p-4" aria-live="polite" aria-relevant="additions">
+      <ul className="flex-1 space-y-4 overflow-hidden p-4" aria-live="polite" aria-relevant="additions">
         <AnimatePresence initial={false}>
           {tickets.map((t) => (
             <motion.li
@@ -251,10 +251,10 @@ export default function KitchenBoard({ live, dishes }: { live: boolean; dishes: 
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.25 } }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className={`ui-ticket px-4 py-3 ${t.live ? "outline outline-2 outline-brand" : ""}`}
+              className={`ui-ticket px-4 py-4 ${t.live ? "outline outline-2 outline-brand" : ""}`}
             >
-              <div className="flex items-baseline justify-between gap-3">
-                <div className="text-[15px] font-semibold">
+              <div className="flex items-baseline justify-between gap-4">
+                <div className="text-[16px] font-semibold">
                   {t.table === "Pickup" ? "Pickup" : `Table ${t.table}`}
                   {t.live ? (
                     <span className="ml-2 font-medium text-brand">real order</span>
@@ -262,22 +262,22 @@ export default function KitchenBoard({ live, dishes }: { live: boolean; dishes: 
                     <span className="ml-2 font-normal text-white/50">sample</span>
                   )}
                 </div>
-                <div className="flex items-center gap-3 text-[13px] tabular-nums">
+                <div className="flex items-center gap-4 tabular-nums">
                   <span className="text-white/55">{ageLabel(t.age)}</span>
                   <span
                     className={
                       t.status === "ready"
-                        ? "rounded-md bg-[#1f7a46] px-2 py-0.5 font-medium text-white"
+                        ? "rounded-lg bg-[#1f7a46] px-2 py-1 font-medium text-white"
                         : t.status === "cooking"
-                          ? "rounded-md bg-white/12 px-2 py-0.5 font-medium text-white"
-                          : "rounded-md bg-brand px-2 py-0.5 font-medium text-[#121212]"
+                          ? "rounded-lg bg-white/12 px-2 py-1 font-medium text-white"
+                          : "rounded-lg bg-brand px-2 py-1 font-medium text-[#121212]"
                     }
                   >
                     {STATUS_LABEL[t.status]}
                   </span>
                 </div>
               </div>
-              <ul className="mt-2 space-y-0.5 text-[14px] text-white/85">
+              <ul className="mt-2 space-y-1 text-white/85">
                 {t.items.slice(0, 4).map((it, i) => (
                   <li key={i} className="flex gap-2">
                     <span className="w-6 shrink-0 tabular-nums text-white/55">{it.qty}×</span>
@@ -291,7 +291,7 @@ export default function KitchenBoard({ live, dishes }: { live: boolean; dishes: 
         </AnimatePresence>
       </ul>
 
-      <div className="px-5 py-4 text-[14px] text-white/70" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+      <div className="px-4 py-4 text-white/70" style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}>
         {hasLive && lastLiveTable
           ? `A real order just came in from table ${lastLiveTable}. Yours?`
           : connected

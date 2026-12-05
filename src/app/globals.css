@@ -21,8 +21,13 @@
   --kitchen-ink: #f4f4f2;
   --ok: #1f7a46;
 
+  /* One curve set (craft/motion.md). Things enter and leave on ease-out; a press
+     springs back. Nothing on the site eases in. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-press: 75ms;
+  --dur-release: 160ms;
+  --dur-expand: 350ms;
 }
 
 @theme inline {
@@ -37,7 +42,9 @@
   --color-kitchen-2: var(--kitchen-2);
   --color-kitchen-ink: var(--kitchen-ink);
   --color-ok: var(--ok);
-  --font-sans: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* The one border: the ink of whatever chapter it sits in, at 10%. */
+  --color-line: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --font-sans: var(--font-archivo), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
@@ -66,22 +73,26 @@ body {
  * term plus a small fixed term does that from one rule, whatever size a heading
  * is given: about -0.023em / 1.05 at 36px, -0.034em / 0.94 at 96px.
  */
-h1, h2, .display {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: calc(-0.04em + 0.0375rem);
-  line-height: calc(0.88em + 0.375rem);
-  text-wrap: balance;
-}
+/* In the base layer, so a utility on the heading itself (font-sans on a small
+   column title, say) wins. Unlayered, this rule beat every utility. */
+@layer base {
+  h1, h2, .display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: calc(-0.04em + 0.0375rem);
+    line-height: calc(0.88em + 0.375rem);
+    text-wrap: balance;
+  }
 
-h3 { text-wrap: balance; }
-p { text-wrap: pretty; }
+  h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
 
 ::selection { background: var(--brand); color: #121212; }
 
 :focus-visible {
   outline: 2px solid var(--foreground);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 /*
@@ -111,12 +122,24 @@ p { text-wrap: pretty; }
 }
 
 /* The header takes the chapter under it (set on <html> by ChapterInk). */
-.site-header { background: var(--background); color: var(--foreground); transition: background-color 200ms ease, color 200ms ease; }
+.site-header { background: var(--background); color: var(--foreground); transition: background-color 200ms ease-out, color 200ms ease-out; }
 html[data-ink="paper"] .site-header { background: var(--paper); }
 html[data-ink="orange"] .site-header { background: var(--brand); color: #121212; --foreground: #121212; --brand-ink: #121212; }
 html[data-ink="black"] .site-header { background: var(--kitchen); color: var(--kitchen-ink); --foreground: #f4f4f2; --brand-ink: #f3a05a; }
 html[data-ink="orange"] .site-header .nav-cta { background: #121212; color: #ffffff; }
 html[data-ink="black"] .site-header .nav-cta { background: #ffffff; color: #121212; }
+/* One primary button per screen. The bar's "Try free" is the page's standing
+   primary; while a section's own primary action is on screen (set by Nav), it
+   steps down to a quiet button in the bar's ink. */
+html[data-primary="on"]:not([data-menu="open"]) .site-header .nav-cta {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: var(--foreground);
+}
+/* Before the script has looked: a page that opens on a primary action. */
+html:not([data-primary]):has(main > section:first-child [data-primary]) .site-header .nav-cta {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: var(--foreground);
+}
 /* With the phone menu open, the bar and its sheet are one white surface. */
 html[data-menu="open"] .site-header { background: var(--background); color: #121212; --foreground: #121212; --brand-ink: #a9500a; }
 html[data-menu="open"] .site-header .nav-cta { background: var(--brand); color: #121212; }
@@ -146,21 +169,78 @@ html[data-menu="open"] [data-umami-support] { display: none; }
  * 1px control borders, compact type). The page around it follows the page rules.
  */
 [data-ui] { font-family: var(--font-sans); font-size: 14px; line-height: 1.4; }
-[data-ui].ui-row, [data-ui] .ui-row { border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+[data-ui].ui-row, [data-ui] .ui-row { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
 [data-ui].ui-dark .ui-row,
-[data-ui] .ui-dark .ui-row { border-bottom-color: rgba(255, 255, 255, 0.08); }
-[data-ui].ui-card, [data-ui] .ui-card { border: 1px solid rgba(0, 0, 0, 0.1); border-radius: 12px; background: #fff; }
-[data-ui].ui-ticket, [data-ui] .ui-ticket { border-radius: 10px; background: var(--kitchen-2); }
-[data-ui] .ui-switch { width: 40px; height: 24px; border-radius: 999px; position: relative; transition: background-color 180ms ease; }
-[data-ui] .ui-switch > span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px; background: #fff; transition: transform 240ms var(--ease-out); }
+[data-ui] .ui-dark .ui-row { border-bottom-color: rgba(255, 255, 255, 0.1); }
+[data-ui].ui-card, [data-ui] .ui-card { border: 1px solid rgba(0, 0, 0, 0.1); border-radius: 16px; background: #fff; color: #121212; }
+[data-ui].ui-ticket, [data-ui] .ui-ticket { border-radius: 8px; background: var(--kitchen-2); }
+[data-ui] .ui-switch { width: 40px; height: 24px; border-radius: 999px; position: relative; transition: background-color 180ms ease-out; }
+[data-ui] .ui-switch > span { position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 999px; background: #fff; transition: transform 240ms var(--ease-out), width 120ms ease-out; }
 [data-ui] .ui-switch[aria-checked="true"] > span { transform: translateX(16px); }
 /* The knob stretches toward the far side while pressed, as on a phone, and the
-   switch answers a tap anywhere within 44px. */
-[data-ui] .ui-switch::after { content: ""; position: absolute; inset: -10px -2px; }
-[data-ui] .ui-switch > span { transition: transform 240ms var(--ease-out), width 120ms ease-out; }
-[data-ui] .ui-switch:active > span { width: 23px; }
-[data-ui] .ui-switch[aria-checked="true"]:active > span { transform: translateX(11px); }
+   switch answers a tap anywhere within 48px. */
+[data-ui] .ui-switch::after { content: ""; position: absolute; inset: -12px -4px; }
+[data-ui] .ui-switch:active > span { width: 20px; }
+[data-ui] .ui-switch[aria-checked="true"]:active > span { transform: translateX(12px); }
 [data-ui] .ui-float { box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35); }
 
 /* The live dot: flat, still. It means "connected", not "look at me". */
 .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--brand); }
+
+/*
+ * Motion that confirms (craft/motion.md). CSS only; transform, opacity and
+ * stroke-dashoffset only; nothing here plays on first paint.
+ */
+
+/* Press: buttons and tappable cards. Down to 0.96 in 75ms, back on a short
+   spring. Under a mouse it also lifts 1px. Unlayered, so it owns the element's
+   transition: don't pair .press with transition utilities. */
+.press {
+  transition: background-color 150ms ease-out, color 150ms ease-out,
+    translate var(--dur-release) var(--ease-spring), scale var(--dur-release) var(--ease-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .press:hover { translate: 0 -1px; }
+}
+.press:active { scale: 0.96; translate: none; transition-duration: 150ms, 150ms, var(--dur-press), var(--dur-press); }
+.press:disabled, .press[aria-disabled="true"] { scale: none; translate: none; cursor: default; }
+
+/* A picture inside a tappable card: 2% in 150ms, never more. */
+.card-zoom { transition: scale 150ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .card-zoom { scale: 1.02; }
+}
+
+/* Rolling number (ui/Roll.tsx): the real digit holds the space, transparent; a
+   0-9 strip rolls over it. The strip is a pseudo-element, so it is never part
+   of the figure's text for a screen reader, a copy or a test. */
+.rn-d { position: relative; display: inline-block; clip-path: inset(0); -webkit-text-fill-color: transparent; }
+.rn-d::after {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9" / ""; /* no alt text: the strip is never read out */
+  white-space: pre;
+  position: absolute;
+  inset: 0 0 auto;
+  -webkit-text-fill-color: currentColor;
+  user-select: none;
+  transform: translateY(calc(var(--rn) * -10%));
+  transition: transform 300ms var(--ease-out) var(--rn-delay, 0ms);
+}
+
+/* Success: the ring draws, then the tick or the mark lands (ui/Success.tsx). */
+@keyframes sc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes logo-pop { from { opacity: 0; transform: scale(0.6); } }
+.sc-ring { stroke-dasharray: 1; animation: sc-draw 350ms var(--ease-out) both; }
+.sc-tick { stroke-dasharray: 1; animation: sc-draw 200ms var(--ease-out) 300ms both; }
+.um-pop { transform-box: fill-box; transform-origin: center; animation: logo-pop 380ms var(--ease-spring) 280ms both; }
+
+/* The mark under a press: its two strokes pull apart and spring back together. */
+.um-u, .um-n { transition: translate var(--dur-release) var(--ease-spring); }
+.logo-press:active .um-u { translate: 0 -5%; transition-duration: var(--dur-press); }
+.logo-press:active .um-n { translate: 0 5%; transition-duration: var(--dur-press); }
+
+/* One off-switch. Transitions land at once; keyframes are stopped by name. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  .sc-ring, .sc-tick, .um-pop { animation: none; }
+}

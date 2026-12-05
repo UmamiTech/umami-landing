@@ -29,7 +29,7 @@ export default function OwnerSoldOut() {
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <Headline lines={["Sold out?", "One tap."]} className="text-[40px] md:text-[72px]" />
-            <p className="mt-8 max-w-md text-[18px] leading-[1.5] text-muted md:text-[21px]">
+            <p className="mt-8 max-w-md text-[18px] leading-[1.5] text-muted md:text-[24px]">
               Mark a dish sold out or change a price in the owner dashboard, and every guest&rsquo;s
               menu follows within seconds. At one branch or all of them.
             </p>
@@ -42,18 +42,18 @@ export default function OwnerSoldOut() {
           <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
             <Reveal>
               <div data-ui className="ui-card overflow-hidden">
-                <div className="ui-row px-5 py-4">
-                  <div className="text-[13px] text-[#6b6b6b]">Owner dashboard</div>
-                  <div className="text-[17px] font-semibold">Products</div>
+                <div className="ui-row px-4 py-4">
+                  <div className="text-[#6b6b6b]">Owner dashboard</div>
+                  <div className="text-[16px] font-semibold">Products</div>
                 </div>
-                <ul className="px-5 py-1">
+                <ul className="px-4">
                   {dishes.map((d) => {
                     const checked = on[d.id];
                     return (
-                      <li key={d.id} className="ui-row flex items-center gap-3 py-3 last:border-0">
+                      <li key={d.id} className="ui-row flex items-center gap-4 py-4 last:border-0">
                         <span className="flex-1">
                           <span className="block font-medium">{d.name}</span>
-                          <span className="block text-[13px] tabular-nums text-[#6b6b6b]">
+                          <span className="block tabular-nums text-[#6b6b6b]">
                             {checked ? money(d.price) : "Sold out"}
                           </span>
                         </span>
@@ -76,11 +76,11 @@ export default function OwnerSoldOut() {
 
             <Reveal delay={0.1}>
               <div data-ui className="ui-card overflow-hidden">
-                <div className="ui-row px-5 py-4">
-                  <div className="text-[13px] text-[#6b6b6b]">Guest&rsquo;s phone, table 3</div>
-                  <div className="text-[17px] font-semibold">Ala carte</div>
+                <div className="ui-row px-4 py-4">
+                  <div className="text-[#6b6b6b]">Guest&rsquo;s phone, table 3</div>
+                  <div className="text-[16px] font-semibold">Ala carte</div>
                 </div>
-                <ul className="min-h-[272px] px-5 py-1">
+                <ul className="min-h-64 px-4 py-2">
                   <AnimatePresence initial={false}>
                     {dishes
                       .filter((d) => on[d.id])
@@ -94,11 +94,11 @@ export default function OwnerSoldOut() {
                           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                           className="overflow-hidden"
                         >
-                          <div className="flex items-center gap-3 py-2">
-                            <Image src={d.photo} alt="" width={52} height={52} className="dish size-[52px] object-contain" />
+                          <div className="flex items-center gap-4 py-2">
+                            <Image src={d.photo} alt="" width={48} height={48} className="dish size-12 object-contain" />
                             <span className="flex-1">
                               <span className="block font-medium">{d.name}</span>
-                              <span className="block text-[13px] tabular-nums text-[#6b6b6b]">{money(d.price)}</span>
+                              <span className="block tabular-nums text-[#6b6b6b]">{money(d.price)}</span>
                             </span>
                             <span className="grid size-8 place-items-center rounded-full bg-brand text-[18px] leading-none" aria-hidden="true">
                               +

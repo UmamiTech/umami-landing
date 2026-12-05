@@ -54,7 +54,7 @@ export default function Footer() {
           {cols.map((col) => (
             <div key={col.title}>
               <h2 className="font-sans text-[16px] font-semibold tracking-normal">{col.title}</h2>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-4 space-y-4">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     <a href={l.href} className="text-[16px] text-muted transition-colors hover:text-brand-ink">
@@ -68,8 +68,8 @@ export default function Footer() {
         </div>
 
         <a href="/" aria-label="Umami home" className="mt-20 flex items-center gap-[2vw] md:mt-28">
-          <BrandIcon className="size-[18vw] max-w-[180px] max-h-[180px]" />
-          <span className="text-[22vw] font-semibold leading-[0.8] tracking-[-0.05em] text-[#121212] lg:text-[230px]">
+          <BrandIcon className="size-[18vw] max-w-[176px] max-h-[176px]" />
+          <span className="text-[22vw] font-semibold leading-[0.8] tracking-[-0.05em] text-[#121212] lg:text-[232px]">
             umami
           </span>
         </a>

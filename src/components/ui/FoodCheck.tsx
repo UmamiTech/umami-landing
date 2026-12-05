@@ -71,8 +71,8 @@ export default function FoodCheck({
 
   return (
     <div data-ui className="ui-card p-4">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-[15px] font-medium">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <span className="text-[16px] font-medium">
           {challenge ? challenge.prompt : "Quick food check"}
         </span>
         <button
@@ -94,7 +94,7 @@ export default function FoodCheck({
           ))}
         </div>
       ) : failed ? (
-        <p className="text-[14px] text-[#6b6b6b] py-3 text-center">
+        <p className="py-4 text-center text-[#6b6b6b]">
           Couldn&rsquo;t load the check.{" "}
           <button
             type="button"
@@ -114,10 +114,10 @@ export default function FoodCheck({
                 type="button"
                 onClick={() => toggle(tile.id)}
                 aria-pressed={isSelected}
-                className={`aspect-square rounded-lg text-2xl flex items-center justify-center transition-colors ${
+                className={`press flex aspect-square items-center justify-center rounded-lg text-[24px] ${
                   isSelected
                     ? "bg-[#fdebdc] border-2 border-brand"
-                    : "bg-[#f7f7f5] border border-black/10 hover:bg-[#efefec]"
+                    : "bg-[#f7f7f5] border border-line hover:bg-[#efefec]"
                 }`}
               >
                 {tile.emoji}
@@ -127,7 +127,7 @@ export default function FoodCheck({
         </div>
       )}
 
-      <p className="text-[13px] text-[#6b6b6b] mt-2">
+      <p className="mt-2 text-[#6b6b6b]">
         Tap every match, then continue.
       </p>
     </div>

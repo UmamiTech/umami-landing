@@ -6,6 +6,7 @@ import Container from "../ui/Container";
 import Headline from "../ui/Headline";
 import Reveal from "../ui/Reveal";
 import Button from "../ui/Button";
+import Roll from "../ui/Roll";
 import { cn, peso } from "@/lib/utils";
 import { APP_URL, PLAN_URL } from "@/lib/app";
 
@@ -59,7 +60,7 @@ const tiers = [
     name: "Growth",
     tag: "Fill more tables",
     price: 1499,
-    suffix: "/mo per branch",
+    suffix: "a month per branch",
     desc: "For restaurants that want the front of house working harder.",
     features: [
       "Everything in Starter",
@@ -81,7 +82,7 @@ const tiers = [
     name: "Pro",
     tag: "Never go down",
     price: 2999,
-    suffix: "/mo per branch",
+    suffix: "a month per branch",
     desc: "For high-volume restaurants in areas with bad internet.",
     features: [
       "Everything in Growth",
@@ -98,7 +99,7 @@ const tiers = [
     name: "Chain",
     tag: "Run your empire",
     price: 4999,
-    suffix: "/mo · 3 branches",
+    suffix: "a month for 3 branches",
     extra: "+ ₱1,999/mo per additional branch",
     desc: "For multi-branch operators and franchises.",
     features: [
@@ -207,10 +208,13 @@ function RollingNumber({ value }: { value: number }) {
   );
 }
 
+// Sits in a box one text line tall, so it centres on the first line at any size.
 const Check = () => (
-  <svg className="mt-[5px] size-4 shrink-0 text-brand-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-  </svg>
+  <span className="flex h-[1.4em] shrink-0 items-center" aria-hidden="true">
+    <svg className="size-4 text-brand-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+  </span>
 );
 
 const priceText = (n: number) => peso(n).replace(".00", "");
@@ -227,8 +231,8 @@ export default function Pricing() {
       <Container>
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <Headline lines={["Start free.", "Pay as you grow."]} className="text-[40px] md:text-[72px]" />
-            <p className="mt-8 max-w-xl text-[18px] leading-[1.5] text-muted md:text-[21px]">
+            <Headline lines={["Start free.", "Pay as you grow."]} className="text-[40px] md:text-[72px] lg:text-[48px] xl:text-[72px]" />
+            <p className="mt-8 max-w-xl text-[18px] leading-[1.5] text-muted md:text-[24px]">
               Start on Starter and upgrade inside the app whenever you are ready. No call, no contract,
               no card for the free plan.
             </p>
@@ -239,7 +243,7 @@ export default function Pricing() {
                 <span className="block font-display text-[72px] leading-none tracking-[-0.03em]">
                   <RollingNumber value={founding.left} /> of {founding.limit}
                 </span>
-                <span className="mt-3 block max-w-sm text-[18px]">
+                <span className="mt-4 block max-w-sm text-[18px]">
                   founding places are still open. Those restaurants keep Starter free, for as long as
                   they stay.
                 </span>
@@ -260,7 +264,7 @@ export default function Pricing() {
                 aria-pressed={annual === o.v}
                 onClick={() => setAnnual(o.v)}
                 className={cn(
-                  "relative min-h-11 rounded-full px-5 text-[16px] font-medium transition-[color,background-color] duration-200",
+                  "relative min-h-12 rounded-full px-6 text-[16px] font-medium transition-[color,background-color] duration-200 ease-out",
                   annual === o.v ? "text-white" : "text-foreground hover:bg-paper-2",
                 )}
               >
@@ -280,31 +284,31 @@ export default function Pricing() {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-x-6 gap-y-14 md:grid-cols-2 xl:grid-cols-4">
           {tiers.map((tier, i) => (
             <Reveal key={tier.name} delay={i * 0.07} className="h-full">
               <div
                 className={cn(
                   "flex h-full flex-col",
-                  tier.highlight ? "rounded-[24px] bg-paper p-7 lg:-mt-7" : "md:py-7",
+                  tier.highlight ? "rounded-[24px] bg-paper p-8 xl:-mt-8" : "md:py-8",
                 )}
               >
                 <h3 className="text-[24px] font-semibold">{tier.name}</h3>
 
-                <div className="mt-6 min-h-[92px]">
+                <div className="mt-6 min-h-28">
                   {tier.price === 0 ? (
                     founding && !founding.open ? (
                       <>
                         <span className="font-display text-[48px] leading-none tracking-[-0.03em]">
                           {priceText(founding.starterPrice)}
                         </span>
-                        <span className="ml-1 text-[16px] text-muted">/mo</span>
+                        <span className="ml-2 text-[16px] text-muted">/mo</span>
                         <p className="mt-2 text-[16px] text-muted">The 100 free places have all been claimed.</p>
                       </>
                     ) : (
                       <>
-                        <span className="font-display text-[48px] leading-none tracking-[-0.03em]">Free</span>
-                        <span className="ml-2 text-[16px] text-muted">forever</span>
+                        <span className="font-display text-[48px] leading-none tracking-[-0.03em]">Free</span>{" "}
+                        <span className="ml-1 text-[16px] text-muted">forever</span>
                         {founding?.open && (
                           <p className="mt-2 text-[16px] text-muted">
                             For the first {founding.limit} restaurants, then {priceText(founding.starterPrice)}/mo.
@@ -314,10 +318,12 @@ export default function Pricing() {
                     )
                   ) : (
                     <>
-                      <span className="font-display text-[48px] leading-none tracking-[-0.03em] tabular-nums">
-                        {priceText(annual ? Math.round((tier.price * 10) / 12) : tier.price)}
-                      </span>
-                      <span className="ml-1 text-[16px] text-muted">{tier.suffix}</span>
+                      {/* The price rolls to the other figure when the period is switched. */}
+                      <Roll
+                        text={priceText(annual ? Math.round((tier.price * 10) / 12) : tier.price)}
+                        className="font-display text-[48px] leading-none tracking-[-0.03em]"
+                      />
+                      <span className="mt-2 block text-[16px] text-muted">{tier.suffix}</span>
                       {annual && (
                         <p className="mt-2 text-[16px] text-muted">
                           {priceText(tier.price * 10)} billed once a year.
@@ -335,7 +341,7 @@ export default function Pricing() {
 
                 <Button
                   href={tier.href}
-                  variant={tier.highlight ? "primary" : "dark"}
+                  variant={tier.highlight ? "primary" : "secondary"}
                   className="mt-6 w-full"
                 >
                   {tier.cta}
@@ -345,13 +351,13 @@ export default function Pricing() {
                   type="button"
                   aria-expanded={openTier === tier.name}
                   onClick={() => setOpenTier(openTier === tier.name ? null : tier.name)}
-                  className="mt-5 self-start text-[16px] font-medium text-brand-ink underline decoration-2 underline-offset-4 md:hidden"
+                  className="mt-6 self-start text-[16px] font-medium text-brand-ink underline decoration-2 underline-offset-4 md:hidden"
                 >
                   {openTier === tier.name ? "Hide what's included" : "What's included"}
                 </button>
-                <ul className={cn("mt-5 space-y-2.5 md:mt-8 md:block", openTier === tier.name ? "block" : "hidden")}>
+                <ul className={cn("mt-6 space-y-2 md:mt-8 md:block", openTier === tier.name ? "block" : "hidden")}>
                   {tier.features.map((f) => (
-                    <li key={f} className="flex gap-2.5 text-[16px] leading-[1.4]">
+                    <li key={f} className="flex gap-2 text-[16px] leading-[1.4]">
                       <Check />
                       <span>{f}</span>
                     </li>
@@ -363,7 +369,7 @@ export default function Pricing() {
         </div>
 
         <Reveal className="mt-20">
-          <p className="max-w-3xl text-[18px] leading-[1.5] md:text-[21px]">
+          <p className="max-w-3xl text-[18px] leading-[1.5] md:text-[24px]">
             <span className="font-semibold">Ten branches or more, a hotel group, a franchise?</span>{" "}
             We set up custom infrastructure, an SLA, on-site training and API access, from ₱30,000 a
             month.{" "}
