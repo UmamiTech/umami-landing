@@ -577,6 +577,109 @@ export const LANDING_PAGES: Record<string, LandingPageContent> = {
       },
     ],
   },
+  "digital-menu": {
+    slug: "digital-menu",
+    title: "Free Digital Menu for Restaurants in the Philippines | Umami",
+    description:
+      "A QR digital menu your customers can order from, not just read. Photos, prices you change in seconds, 6 languages. Free for Philippine restaurants.",
+    eyebrow: "Digital menu",
+    h1: "A digital menu your customers can order from.",
+    lede: "Most QR menus are a PDF on a phone. Umami's menu is the ordering system too: customers scan, browse and send the order straight to your kitchen.",
+    sections: [
+      {
+        heading: "More than a picture of your menu",
+        body: [
+          "A digital menu that only shows pictures still leaves the customer waving for a server to order. With Umami the same page that shows the menu takes the order, tags it with the table number and puts it on your kitchen screen.",
+          "Customers can keep adding to the order through the meal, see their running bill and ask for the bill from the same page.",
+        ],
+      },
+      {
+        heading: "Change it in seconds, never reprint",
+        body: [
+          "Update a price, mark a dish sold out or add a special and customers see it within seconds. No reprinting, no stickers over old prices, no PDF to re-upload.",
+        ],
+        bullets: [
+          "Photos, descriptions, allergens and dietary tags",
+          "Add-ons and choices such as size, doneness and extra toppings",
+          "Menus in English, Chinese, Japanese, Korean, Vietnamese and Thai",
+          "AI menu scan: photograph your printed menu and get a digital one to review",
+        ],
+      },
+      {
+        heading: "Nothing for customers to install",
+        body: [
+          "Customers open the menu with the phone camera. It runs in the browser, so there is no app to download and nothing to sign up for.",
+        ],
+      },
+      {
+        heading: "How it compares",
+        bullets: [
+          "Printed menu: costs a reprint for every price change, and someone still has to take the order",
+          "PDF or picture QR menu: cheap, but read-only, hard to read on a phone and easy to leave out of date",
+          "Umami digital menu: always current, built for phones, and the order goes straight to the kitchen",
+        ],
+      },
+    ],
+    faqs: [
+      ...COMMON_FAQS,
+      {
+        q: "Do I need a different QR code for every table?",
+        a: "Yes. Umami creates a unique QR code for every table you add, so each order arrives with the right table number. One code for the whole restaurant loses that.",
+      },
+      {
+        q: "How do I make a QR code menu for my restaurant?",
+        a: "Add your dishes (or photograph your printed menu with AI menu scan), check the prices, then print the table QR codes Umami makes for you. Our step-by-step guide is at umami.com.ph/how-to-set-up-a-qr-menu.",
+      },
+    ],
+  },
+
+  "self-ordering-kiosk-alternative": {
+    slug: "self-ordering-kiosk-alternative",
+    title: "Self-Ordering Without a Kiosk: Order From the Table | Umami",
+    description:
+      "Self-ordering for Philippine restaurants without buying kiosks: customers order from their own phone at the table. No hardware to buy, free to start.",
+    eyebrow: "Self-ordering",
+    h1: "Self-ordering, without buying a kiosk.",
+    lede: "A kiosk makes customers queue at a machine. With Umami every customer already carries the kiosk: they scan the code on the table and order from their own phone.",
+    sections: [
+      {
+        heading: "Every table becomes an ordering point",
+        body: [
+          "A self-ordering kiosk serves one customer at a time, at the counter. Table ordering lets the whole room order at once, from where they sit, and keep ordering through the meal without getting up.",
+          "Each order lands on your kitchen screen tagged with its table number, and your dining staff see what is ready to serve.",
+        ],
+      },
+      {
+        heading: "No machines to buy or maintain",
+        body: [
+          "Umami runs in the browser. Customers use their own phones, and your kitchen, dining and cashier screens run on any phone, tablet or computer you already have.",
+        ],
+      },
+      {
+        heading: "Your team stays on the floor",
+        body: [
+          "Self-ordering does not remove your staff. They can still take an order at the table from the order-taker screen for a guest who prefers it, and it joins the same kitchen queue.",
+        ],
+      },
+      {
+        heading: "Works next to your POS",
+        body: [
+          "Umami takes the orders and runs the kitchen. Keep your POS for receipts, BIR and payments. There is nothing to replace.",
+        ],
+      },
+    ],
+    faqs: [
+      ...COMMON_FAQS,
+      {
+        q: "Is table ordering better than a self-ordering kiosk?",
+        a: "For dine-in, usually yes: everyone orders at once from their seat and can add more during the meal, with no hardware to buy. A kiosk suits counter service where people order before they sit.",
+      },
+      {
+        q: "What do I need to start?",
+        a: "Your menu, a printer for the table QR codes, and any phone, tablet or computer for the kitchen screen.",
+      },
+    ],
+  },
 };
 
 export const LANDING_SLUGS = Object.keys(LANDING_PAGES);

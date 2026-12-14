@@ -24,6 +24,7 @@ export const SITE_JSON_LD = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_URL}/#org`,
     name: "Umami Technologies, Inc.",
     url: SITE_URL,
     logo: `${SITE_URL}/logos/umami-icon.svg`,
@@ -35,6 +36,7 @@ export const SITE_JSON_LD = [
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: SITE_NAME,
+    publisher: { "@id": `${SITE_URL}/#org` },
     url: SITE_URL,
     applicationCategory: "BusinessApplication",
     applicationSubCategory: "Restaurant digital ordering",
@@ -47,6 +49,14 @@ export const SITE_JSON_LD = [
       priceCurrency: "PHP",
       description: "Starter plan, free for the first 100 restaurants",
     },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "en-PH",
+    publisher: { "@id": `${SITE_URL}/#org` },
   },
 ];
 

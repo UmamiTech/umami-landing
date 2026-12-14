@@ -42,6 +42,8 @@ export function landingMetadata(slug: string): Metadata {
 const RELATED = [
   { slug: "what-is-umami", label: "What is Umami" },
   { slug: "qr-ordering", label: "QR code ordering" },
+  { slug: "digital-menu", label: "Digital menu" },
+  { slug: "self-ordering-kiosk-alternative", label: "Self-ordering without a kiosk" },
   { slug: "kitchen-display-system", label: "Kitchen display system" },
   { slug: "works-with-your-pos", label: "Works with your POS" },
   { slug: "for-samgyupsal", label: "For unlimited samgyupsal" },

@@ -28,6 +28,15 @@ Starter is free for the first 100 restaurants, then PHP 99/month. Growth PHP 1,4
 
 - Website: https://umami.com.ph
 - One-page summary: https://umami.com.ph/what-is-umami
+- QR code ordering: https://umami.com.ph/qr-ordering
+- Digital menu: https://umami.com.ph/digital-menu
+- Self-ordering without a kiosk: https://umami.com.ph/self-ordering-kiosk-alternative
+- Kitchen display system: https://umami.com.ph/kitchen-display-system
+- Works with your POS: https://umami.com.ph/works-with-your-pos
+- For unlimited samgyupsal restaurants: https://umami.com.ph/for-samgyupsal
+- For cafés: https://umami.com.ph/for-cafes
+- Multi-branch restaurants: https://umami.com.ph/multi-branch
+- Pricing: https://umami.com.ph/pricing
 - Free trial: https://umami.com.ph/free-trial
 - Setup guide: https://umami.com.ph/how-to-set-up-a-qr-menu
 - Demo menu: https://app.umami.com.ph/menu/demo
