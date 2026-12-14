@@ -239,6 +239,42 @@ html[data-menu="open"] [data-umami-support] { display: none; }
 .logo-press:active .um-u { translate: 0 -5%; transition-duration: var(--dur-press); }
 .logo-press:active .um-n { translate: 0 5%; transition-duration: var(--dur-press); }
 
+/* NOREN-style scroll motion (owner preview, 2026-12-14). Progressive only: without
+   scroll-driven animation support, or with reduced motion, nothing here applies and
+   every section is complete and visible. Compositor-only (clip-path, transform). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The ground around an arriving chapter is the chapter it is leaving (ChapterInk
+       sets data-ink from the chapter under the header). */
+    html[data-ink="orange"] { background: var(--brand); }
+    html[data-ink="black"] { background: var(--kitchen); }
+    html[data-ink="paper"] { background: var(--paper); }
+    html[data-ink="white"] { background: var(--background); }
+    /* Each colour chapter arrives as a rounded panel and unfolds to full bleed. */
+    main > section[data-chapter]:not(:first-child), footer[data-chapter] {
+      animation: chapter-unfold linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @keyframes chapter-unfold {
+      from { clip-path: inset(0 4vw 0 4vw round 48px 48px 0 0); }
+      to { clip-path: inset(0 0 0 0 round 0); }
+    }
+    /* The footer wordmark: letters rise one after another as it scrolls in. */
+    footer[data-chapter] { overflow: clip; } /* risen-from letters must not stretch the page */
+    .wordmark > span {
+      display: inline-block;
+      animation: letter-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + var(--i) * 8%) entry calc(55% + var(--i) * 8%);
+    }
+    @keyframes letter-rise { from { transform: translateY(45%); opacity: 0; } to { transform: none; opacity: 1; } }
+    /* Big photos drift a little against the scroll, so the page has depth. */
+    .photo-drift { animation: photo-drift linear both; animation-timeline: view(); animation-range: cover; }
+    @keyframes photo-drift { from { transform: translateY(24px) scale(1.04); } to { transform: translateY(-24px) scale(1.04); } }
+  }
+}
+
 /* One off-switch. Transitions land at once; keyframes are stopped by name. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; transition-delay: 0ms !important; }

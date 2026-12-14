@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Container from "../ui/Container";
 import BrandIcon from "../ui/BrandIcon";
 import { APP_URL } from "@/lib/app";
@@ -69,8 +70,10 @@ export default function Footer() {
 
         <a href="/" aria-label="Umami home" className="mt-20 flex items-center gap-[2vw] md:mt-28">
           <BrandIcon className="size-[18vw] max-w-[176px] max-h-[176px]" />
-          <span className="text-[22vw] font-semibold leading-[0.8] tracking-[-0.05em] text-[#121212] lg:text-[232px]">
-            umami
+          <span aria-label="umami" className="wordmark text-[22vw] font-semibold leading-[0.8] tracking-[-0.05em] text-[#121212] lg:text-[232px]">
+            {"umami".split("").map((c, i) => (
+              <span key={i} aria-hidden="true" style={{ "--i": i } as CSSProperties}>{c}</span>
+            ))}
           </span>
         </a>
 

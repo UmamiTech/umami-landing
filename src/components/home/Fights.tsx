@@ -29,7 +29,7 @@ export default function Fights() {
                       alt="Tenderloin steak with truffle mashed potato, pepper gravy and vegetables."
                       fill
                       sizes="(min-width: 1024px) 480px, 100vw"
-                      className="object-contain p-6"
+                      className="photo-drift object-contain p-6"
                     />
                   </div>
                   <figcaption className="mt-4 text-[16px] text-muted">
