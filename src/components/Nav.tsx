@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Container from "./ui/Container";
 import Button from "./ui/Button";
 import BrandIcon from "./ui/BrandIcon";
 import { cn } from "@/lib/utils";
+import { usePresence } from "@/lib/motion";
 
 const links = [
   { href: "/what-is-umami", label: "What it is" },
@@ -16,10 +16,6 @@ const links = [
   { href: "/pricing", label: "Pricing" },
   { href: "/#contact", label: "Contact" },
 ];
-
-// Critically damped: the sheet settles without overshoot. Nothing was flung, so
-// nothing should bounce.
-const SHEET = { type: "spring", bounce: 0, duration: 0.35 } as const;
 
 /**
  * A plain bar: the wordmark, a few links, one action. White, never glass.
@@ -31,6 +27,10 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
+  // Each stays on the page until it has finished leaving: the scrim's fade is
+  // 200ms, the sheet's roll 350ms (.nav-scrim and .nav-sheet in globals.css).
+  const [scrimMounted, scrimOn] = usePresence(open, 200);
+  const [sheetMounted, sheetOn] = usePresence(open, 350);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -134,58 +134,46 @@ export default function Nav() {
       </Container>
 
       {/* Dims the page: the menu is a task of its own until it closes. */}
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            key="scrim"
-            className="fixed inset-x-0 bottom-0 top-[72px] bg-black/40 lg:hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={close}
-            aria-hidden="true"
-          />
-        )}
-      </AnimatePresence>
+      {scrimMounted && (
+        <div
+          className="nav-scrim fixed inset-x-0 bottom-0 top-[72px] bg-black/40 lg:hidden"
+          data-on={scrimOn ? "" : undefined}
+          onClick={close}
+          aria-hidden="true"
+        />
+      )}
       {/* Clipped at the bar's edge, so the sheet comes out of the bar. Reopening
           while it rolls up picks it up from where it is. */}
       <div className="absolute inset-x-0 top-[72px] overflow-hidden lg:hidden">
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              key="sheet"
-              ref={sheet}
-              id="site-menu"
-              initial={{ y: "-100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "-100%" }}
-              transition={SHEET}
-              className="bg-background pb-6 text-[#121212]"
-            >
-              <Container>
-                <nav aria-label="Main">
-                  <ul>
-                    {links.map((l) => (
-                      <li key={l.href}>
-                        <a
-                          href={l.href}
-                          onClick={close}
-                          className="flex min-h-14 items-center text-[24px] font-medium tracking-[-0.01em] transition-colors active:text-brand-ink"
-                        >
-                          {l.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-                <Button href="https://app.umami.com.ph" variant="secondary" className="mt-6 w-full">
-                  Sign in to Umami
-                </Button>
-              </Container>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {sheetMounted && (
+          <div
+            ref={sheet}
+            id="site-menu"
+            data-on={sheetOn ? "" : undefined}
+            className="nav-sheet bg-background pb-6 text-[#121212]"
+          >
+            <Container>
+              <nav aria-label="Main">
+                <ul>
+                  {links.map((l) => (
+                    <li key={l.href}>
+                      <a
+                        href={l.href}
+                        onClick={close}
+                        className="flex min-h-14 items-center text-[24px] font-medium tracking-[-0.01em] transition-colors active:text-brand-ink"
+                      >
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <Button href="https://app.umami.com.ph" variant="secondary" className="mt-6 w-full">
+                Sign in to Umami
+              </Button>
+            </Container>
+          </div>
+        )}
       </div>
     </header>
   );

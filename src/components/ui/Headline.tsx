@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useInView } from "@/lib/motion";
 
 /**
  * A heading whose lines rise out of their own baselines, one after another.
@@ -24,6 +24,7 @@ export default function Headline({
   delay?: number;
 }) {
   const Tag = as;
+  const [ref, inView] = useInView<HTMLSpanElement>();
 
   if (onLoad) {
     return (
@@ -41,31 +42,20 @@ export default function Headline({
 
   return (
     <Tag className={className} aria-label={lines.join(" ")}>
-      <motion.span
-        className="block"
-        initial="hidden"
-        whileInView="shown"
-        viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-        aria-hidden="true"
-      >
+      {/* The lines start below their masks and rise when data-in lands (globals.css). */}
+      <span ref={ref} className="headline-lines block" data-in={inView ? "" : undefined} aria-hidden="true">
         {lines.map((line, i) => (
           <span key={i} className="line-mask">
-            <motion.span
-              data-reveal
+            <span
+              data-reveal="line"
               className="block"
-              variants={{
-                hidden: { y: "105%" },
-                shown: {
-                  y: "0%",
-                  transition: { duration: 0.7, delay: delay + i * 0.08, ease: [0.16, 1, 0.3, 1] },
-                },
-              }}
+              style={{ "--rv-delay": `${delay + i * 0.08}s` } as React.CSSProperties}
             >
               {line}
-            </motion.span>
+            </span>
           </span>
         ))}
-      </motion.span>
+      </span>
     </Tag>
   );
 }

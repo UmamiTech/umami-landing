@@ -1,13 +1,13 @@
 "use client";
 
-import { animate, motion, useInView } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Container from "../ui/Container";
 import Headline from "../ui/Headline";
 import Reveal from "../ui/Reveal";
 import Button from "../ui/Button";
 import Roll from "../ui/Roll";
 import { cn, peso } from "@/lib/utils";
+import { flip, useInView } from "@/lib/motion";
 import { PLAN_URL } from "@/lib/app";
 import type { FoundingState } from "@/lib/pricing";
 
@@ -121,10 +121,21 @@ const tiers = [
   },
 ];
 
+/** --ease-out, cubic-bezier(0.16, 1, 0.3, 1), worked out for a moment x between 0 and 1. */
+function easeOut(x: number) {
+  let t = x;
+  for (let i = 0; i < 8; i++) {
+    const u = 1 - t;
+    const at = 0.48 * u * u * t + 0.9 * u * t * t + t * t * t;
+    const slope = 0.48 * u * u + 0.84 * u * t + 2.1 * t * t;
+    t -= (at - x) / slope;
+  }
+  return 1 - (1 - t) ** 3;
+}
+
 /** The founding figure rolls up once to its value when it comes into view. */
 function RollingNumber({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -12% 0px" });
+  const [ref, inView] = useInView<HTMLSpanElement>();
   const [shown, setShownState] = useState(value);
   // The number on screen right now. Every roll starts from it, so switching
   // Monthly/Yearly mid-roll carries on from where the figure is instead of
@@ -148,12 +159,16 @@ function RollingNumber({ value }: { value: number }) {
       setShown(value);
       return;
     }
-    const controls = animate(from, value, {
-      duration: from === 0 ? 1 : 0.45,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => setShown(Math.round(v)),
+    // Counted by hand, a frame at a time: a number has no CSS transition.
+    const ms = from === 0 ? 1000 : 450;
+    let start = 0;
+    let frame = requestAnimationFrame(function tick(t) {
+      start ||= t;
+      const p = Math.min(1, (t - start) / ms);
+      setShown(Math.round(from + (value - from) * easeOut(p)));
+      if (p < 1) frame = requestAnimationFrame(tick);
     });
-    return () => controls.stop();
+    return () => cancelAnimationFrame(frame);
   }, [inView, value]);
   return (
     <span ref={ref} className="tabular-nums">
@@ -178,6 +193,28 @@ export default function Pricing({ founding = null }: { founding?: FoundingState 
   // On a phone each tier's feature list is folded away until asked for; four
   // long lists stacked one under another is most of the page's length there.
   const [openTier, setOpenTier] = useState<string | null>(null);
+
+  // The pill is drawn inside whichever button is chosen. When the choice moves,
+  // the new pill starts over the old one's box and its own transition
+  // (.billing-pill in globals.css) carries it across. The corner radius is
+  // counter-scaled so it stays a pill while stretched.
+  const pill = useRef<HTMLSpanElement>(null);
+  const pillWas = useRef<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    const el = pill.current;
+    const was = pillWas.current;
+    pillWas.current = null;
+    if (!el || !was) return;
+    const now = el.getBoundingClientRect();
+    if (!now.width || !was.width) return;
+    const stretch = was.width / now.width;
+    const r = now.height / 2;
+    flip(
+      el,
+      { transform: `translateX(${was.left - now.left}px) scaleX(${stretch})`, "border-radius": `${r / stretch}px / ${r}px` },
+      { "border-radius": `${r}px` },
+    );
+  }, [annual]);
 
   return (
     <section id="pricing" data-chapter="white" className="chapter-white relative scroll-mt-20 py-24 md:py-40">
@@ -215,7 +252,11 @@ export default function Pricing({ founding = null }: { founding?: FoundingState 
                 key={o.label}
                 type="button"
                 aria-pressed={annual === o.v}
-                onClick={() => setAnnual(o.v)}
+                onClick={() => {
+                  // Where the pill is now, mid-slide included, so it leaves from there.
+                  if (o.v !== annual) pillWas.current = pill.current?.getBoundingClientRect() ?? null;
+                  setAnnual(o.v);
+                }}
                 className={cn(
                   "relative min-h-12 rounded-full px-6 text-[16px] font-medium transition-[color,background-color] duration-200 ease-out",
                   annual === o.v ? "text-white" : "text-foreground hover:bg-paper-2",
@@ -224,12 +265,7 @@ export default function Pricing({ founding = null }: { founding?: FoundingState 
                 {/* One pill that slides to the chosen period, so the choice moves
                     rather than blinking from one side to the other. */}
                 {annual === o.v && (
-                  <motion.span
-                    layoutId="billing-period"
-                    className="absolute inset-0 rounded-full bg-foreground"
-                    transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-                    aria-hidden="true"
-                  />
+                  <span ref={pill} className="billing-pill absolute inset-0 rounded-full bg-foreground" aria-hidden="true" />
                 )}
                 <span className="relative">{o.label}</span>
               </button>

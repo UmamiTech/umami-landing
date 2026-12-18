@@ -52,7 +52,7 @@ Separate from the app (`app.umami.com.ph` runs on DigitalOcean and is **not affe
 
 ### Tech stack
 
-Next.js 16 · TypeScript · Tailwind CSS v4 · Framer Motion · GSAP · Lenis (smooth scroll) · Vercel hosting
+Next.js 16 · TypeScript · Tailwind CSS v4 · CSS-only motion, no animation library (`src/app/globals.css`, `src/lib/motion.ts`) · Vercel hosting
 
 ### Manual commands (if you skip the .bat files)
 

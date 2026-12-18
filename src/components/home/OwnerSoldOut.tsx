@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import Container from "../ui/Container";
 import Headline from "../ui/Headline";
 import Reveal from "../ui/Reveal";
+import Fold from "../ui/Fold";
 import { dishById, money } from "@/lib/dishes";
 
 /**
@@ -81,32 +81,20 @@ export default function OwnerSoldOut() {
                   <div className="text-[16px] font-semibold">Ala carte</div>
                 </div>
                 <ul className="min-h-64 px-4 py-2">
-                  <AnimatePresence initial={false}>
-                    {dishes
-                      .filter((d) => on[d.id])
-                      .map((d) => (
-                        <motion.li
-                          key={d.id}
-                          layout
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                          className="overflow-hidden"
-                        >
-                          <div className="flex items-center gap-4 py-2">
-                            <Image src={d.photo} alt="" width={48} height={48} className="dish size-12 object-contain" />
-                            <span className="flex-1">
-                              <span className="block font-medium">{d.name}</span>
-                              <span className="block tabular-nums text-[#6b6b6b]">{money(d.price)}</span>
-                            </span>
-                            <span className="grid size-8 place-items-center rounded-full bg-brand text-[18px] leading-none" aria-hidden="true">
-                              +
-                            </span>
-                          </div>
-                        </motion.li>
-                      ))}
-                  </AnimatePresence>
+                  {dishes.map((d) => (
+                    <Fold key={d.id} open={on[d.id]} ms={350}>
+                      <div className="flex items-center gap-4 py-2">
+                        <Image src={d.photo} alt="" width={48} height={48} className="dish size-12 object-contain" />
+                        <span className="flex-1">
+                          <span className="block font-medium">{d.name}</span>
+                          <span className="block tabular-nums text-[#6b6b6b]">{money(d.price)}</span>
+                        </span>
+                        <span className="grid size-8 place-items-center rounded-full bg-brand text-[18px] leading-none" aria-hidden="true">
+                          +
+                        </span>
+                      </div>
+                    </Fold>
+                  ))}
                 </ul>
               </div>
             </Reveal>

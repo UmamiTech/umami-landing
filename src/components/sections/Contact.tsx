@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useState } from "react";
 import Container from "../ui/Container";
 import Headline from "../ui/Headline";
@@ -110,10 +109,9 @@ export default function Contact() {
                   )}
                 </form>
               ) : (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-8 flex items-start gap-4"
+                <div
+                  className="land-in mt-8 flex items-start gap-4"
+                  style={{ "--land-y": "8px" } as React.CSSProperties}
                   role="status"
                 >
                   <SuccessTick className="size-8 shrink-0 text-brand-ink" />
@@ -121,7 +119,7 @@ export default function Contact() {
                     <span className="font-semibold">Sent. Thanks{name ? `, ${name}` : ""}.</span> We will reply
                     within the hour during Philippine business hours.
                   </p>
-                </motion.div>
+                </div>
               )}
             </div>
           </div>

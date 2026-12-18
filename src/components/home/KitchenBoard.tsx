@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { APP_WS_URL, DEMO_RESTAURANT_ID } from "@/lib/demo";
+import { useLingering, useSlidingRows } from "@/lib/motion";
 
 /**
  * The demo restaurant's kitchen screen, on the homepage.
@@ -227,6 +227,10 @@ export default function KitchenBoard({ live, dishes }: { live: boolean; dishes: 
   }, [live]);
 
   const hasLive = tickets.some((t) => t.live);
+  // A ticket that has gone stays 250ms to fade out; one that arrives drops in
+  // from just above; the rest slide to make room (.kb-ticket in globals.css).
+  const rows = useLingering(tickets, 250);
+  const list = useSlidingRows<HTMLUListElement>();
 
   return (
     <div data-ui className="ui-dark flex h-full flex-col rounded-[24px] bg-kitchen text-kitchen-ink">
@@ -241,54 +245,48 @@ export default function KitchenBoard({ live, dishes }: { live: boolean; dishes: 
         </div>
       </div>
 
-      <ul className="flex-1 space-y-4 overflow-hidden p-4" aria-live="polite" aria-relevant="additions">
-        <AnimatePresence initial={false}>
-          {tickets.map((t) => (
-            <motion.li
-              key={t.key}
-              layout
-              initial={{ opacity: 0, y: -18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.25 } }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className={`ui-ticket px-4 py-4 ${t.live ? "outline outline-2 outline-brand" : ""}`}
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <div className="text-[16px] font-semibold">
-                  {t.table === "Pickup" ? "Pickup" : `Table ${t.table}`}
-                  {t.live ? (
-                    <span className="ml-2 font-medium text-brand">real order</span>
-                  ) : (
-                    <span className="ml-2 font-normal text-white/50">sample</span>
-                  )}
-                </div>
-                <div className="flex items-center gap-4 tabular-nums">
-                  <span className="text-white/55">{ageLabel(t.age)}</span>
-                  <span
-                    className={
-                      t.status === "ready"
-                        ? "rounded-lg bg-[#1f7a46] px-2 py-1 font-medium text-white"
-                        : t.status === "cooking"
-                          ? "rounded-lg bg-white/12 px-2 py-1 font-medium text-white"
-                          : "rounded-lg bg-brand px-2 py-1 font-medium text-[#121212]"
-                    }
-                  >
-                    {STATUS_LABEL[t.status]}
-                  </span>
-                </div>
+      <ul ref={list} className="flex-1 space-y-4 overflow-hidden p-4" aria-live="polite" aria-relevant="additions">
+        {rows.map(({ item: t, leaving, fresh }) => (
+          <li
+            key={t.key}
+            data-leaving={leaving ? "" : undefined}
+            className={`kb-ticket ui-ticket px-4 py-4${fresh ? " kb-in" : ""}${t.live ? " outline outline-2 outline-brand" : ""}`}
+          >
+            <div className="flex items-baseline justify-between gap-4">
+              <div className="text-[16px] font-semibold">
+                {t.table === "Pickup" ? "Pickup" : `Table ${t.table}`}
+                {t.live ? (
+                  <span className="ml-2 font-medium text-brand">real order</span>
+                ) : (
+                  <span className="ml-2 font-normal text-white/50">sample</span>
+                )}
               </div>
-              <ul className="mt-2 space-y-1 text-white/85">
-                {t.items.slice(0, 4).map((it, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="w-6 shrink-0 tabular-nums text-white/55">{it.qty}×</span>
-                    <span className="truncate">{it.name}</span>
-                  </li>
-                ))}
-                {t.items.length > 4 && <li className="pl-8 text-white/55">and {t.items.length - 4} more</li>}
-              </ul>
-            </motion.li>
-          ))}
-        </AnimatePresence>
+              <div className="flex items-center gap-4 tabular-nums">
+                <span className="text-white/55">{ageLabel(t.age)}</span>
+                <span
+                  className={
+                    t.status === "ready"
+                      ? "rounded-lg bg-[#1f7a46] px-2 py-1 font-medium text-white"
+                      : t.status === "cooking"
+                        ? "rounded-lg bg-white/12 px-2 py-1 font-medium text-white"
+                        : "rounded-lg bg-brand px-2 py-1 font-medium text-[#121212]"
+                  }
+                >
+                  {STATUS_LABEL[t.status]}
+                </span>
+              </div>
+            </div>
+            <ul className="mt-2 space-y-1 text-white/85">
+              {t.items.slice(0, 4).map((it, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="w-6 shrink-0 tabular-nums text-white/55">{it.qty}×</span>
+                  <span className="truncate">{it.name}</span>
+                </li>
+              ))}
+              {t.items.length > 4 && <li className="pl-8 text-white/55">and {t.items.length - 4} more</li>}
+            </ul>
+          </li>
+        ))}
       </ul>
 
       <div className="px-4 py-4 text-white/70" style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}>

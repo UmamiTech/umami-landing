@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Container from "../ui/Container";
+import Fold from "../ui/Fold";
+import Reveal from "../ui/Reveal";
 import Roll from "../ui/Roll";
 import { SuccessTick } from "../ui/Success";
 import { MENU_DISHES, billFor, dishById, money } from "@/lib/dishes";
@@ -15,9 +16,38 @@ import { MENU_DISHES, billFor, dishById, money } from "@/lib/dishes";
  * server: it is the page, not the app.
  */
 const MAX_QTY = 9;
+const START: Record<string, number> = { "classic-tapa": 1, "mango-frappe": 2 };
+
+/**
+ * How many of a dish are in the order, on its photo. Each change pops the new
+ * count in while the old one shrinks away behind it (.qty-in, .qty-out in globals.css).
+ */
+function QtyBadge({ qty }: { qty: number }) {
+  const [[now, was], set] = useState([qty, 0]);
+  if (qty !== now) set([qty, now]);
+  useEffect(() => {
+    if (!was) return;
+    const t = setTimeout(() => set(([n]) => [n, 0]), 250);
+    return () => clearTimeout(t);
+  }, [now, was]);
+  return (
+    <>
+      {[was, now].map((n, i) =>
+        n > 0 ? (
+          <span
+            key={n}
+            className={`${i ? "qty-in" : "qty-out"} absolute right-0 top-0 grid size-8 place-items-center rounded-full bg-brand text-[16px] font-semibold tabular-nums text-foreground`}
+          >
+            {n}
+          </span>
+        ) : null,
+      )}
+    </>
+  );
+}
 
 export default function TapToOrder() {
-  const [cart, setCart] = useState<Record<string, number>>({ "classic-tapa": 1, "mango-frappe": 2 });
+  const [cart, setCart] = useState(START);
   const [sent, setSent] = useState(false);
 
   const lines = useMemo(
@@ -28,6 +58,10 @@ export default function TapToOrder() {
     [cart],
   );
   const bill = billFor(lines);
+  const rows = useMemo(
+    () => Object.entries(cart).map(([id, qty]) => ({ ...dishById(id), qty: Math.max(1, qty), open: qty > 0 })),
+    [cart],
+  );
 
   const add = (id: string) => {
     setSent(false);
@@ -54,13 +88,11 @@ export default function TapToOrder() {
             {MENU_DISHES.map((d, i) => {
               const qty = cart[d.id] ?? 0;
               return (
-                <motion.li
+                <Reveal
+                  as="li"
                   key={d.id}
-                  data-reveal
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-                  transition={{ duration: 0.6, delay: (i % 4) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  delay={(i % 4) * 0.06}
+                  style={{ "--rv-y": "24px" } as React.CSSProperties}
                 >
                     <button
                       type="button"
@@ -76,20 +108,7 @@ export default function TapToOrder() {
                           sizes="(min-width: 1024px) 200px, 45vw"
                           className="dish card-zoom object-contain"
                         />
-                        <AnimatePresence>
-                          {qty > 0 && (
-                            <motion.span
-                              key={qty}
-                              initial={{ scale: 0.6, opacity: 0 }}
-                              animate={{ scale: 1, opacity: 1 }}
-                              exit={{ scale: 0.6, opacity: 0 }}
-                              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                              className="absolute right-0 top-0 grid size-8 place-items-center rounded-full bg-brand text-[16px] font-semibold tabular-nums text-foreground"
-                            >
-                              {qty}
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
+                        <QtyBadge qty={qty} />
                       </span>
                       <span className="mt-2 block text-[16px] font-medium leading-snug">{d.name}</span>
                       <span className="mt-1 flex items-center justify-between text-[16px] text-muted tabular-nums">
@@ -99,7 +118,7 @@ export default function TapToOrder() {
                         </span>
                       </span>
                     </button>
-                </motion.li>
+                </Reveal>
               );
             })}
           </ul>
@@ -111,43 +130,35 @@ export default function TapToOrder() {
                 <span className="text-[#6b6b6b]">{lines.reduce((s, l) => s + l.qty, 0)} items</span>
               </div>
               <ul className="min-h-[184px] px-4 py-2">
-                <AnimatePresence initial={false}>
-                  {lines.map((l) => (
-                    <motion.li
-                      key={l.id}
-                      layout
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <div className="flex items-center gap-4 py-2">
-                        <span className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => remove(l.id)}
-                            aria-label={`Remove one ${l.name}`}
-                            className="press relative grid size-8 place-items-center rounded-lg border border-line text-[16px] leading-none hover:bg-black/5 after:absolute after:-inset-2 after:content-['']"
-                          >
-                            −
-                          </button>
-                          <span className="w-6 text-center tabular-nums">{l.qty}</span>
-                          <button
-                            type="button"
-                            onClick={() => add(l.id)}
-                            aria-label={`Add one ${l.name}`}
-                            className="press relative grid size-8 place-items-center rounded-lg border border-line text-[16px] leading-none hover:bg-black/5 after:absolute after:-inset-2 after:content-['']"
-                          >
-                            +
-                          </button>
-                        </span>
-                        <span className="flex-1 truncate">{l.name}</span>
-                        <span className="tabular-nums">{money(l.price * l.qty)}</span>
-                      </div>
-                    </motion.li>
-                  ))}
-                </AnimatePresence>
+                {/* Every dish that has been in the order keeps its row; at zero the
+                    row folds away, still showing the last one it held. */}
+                {rows.map((l) => (
+                  <Fold key={l.id} open={l.open} ms={300} appear={!(l.id in START)}>
+                    <div className="flex items-center gap-4 py-2">
+                      <span className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => remove(l.id)}
+                          aria-label={`Remove one ${l.name}`}
+                          className="press relative grid size-8 place-items-center rounded-lg border border-line text-[16px] leading-none hover:bg-black/5 after:absolute after:-inset-2 after:content-['']"
+                        >
+                          −
+                        </button>
+                        <span className="w-6 text-center tabular-nums">{l.qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => add(l.id)}
+                          aria-label={`Add one ${l.name}`}
+                          className="press relative grid size-8 place-items-center rounded-lg border border-line text-[16px] leading-none hover:bg-black/5 after:absolute after:-inset-2 after:content-['']"
+                        >
+                          +
+                        </button>
+                      </span>
+                      <span className="flex-1 truncate">{l.name}</span>
+                      <span className="tabular-nums">{money(l.price * l.qty)}</span>
+                    </div>
+                  </Fold>
+                ))}
                 {lines.length === 0 && (
                   <li className="py-6 text-[#6b6b6b]">Tap a dish to start the order.</li>
                 )}

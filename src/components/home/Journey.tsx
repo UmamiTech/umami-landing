@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Container from "../ui/Container";
 import Headline from "../ui/Headline";
 import Reveal from "../ui/Reveal";
 import { billFor, dishById, money } from "@/lib/dishes";
+import { usePresence } from "@/lib/motion";
 
 /**
  * One order, four screens: the same Table 7 order seen by the guest, the
@@ -153,18 +153,68 @@ function CashierScreen() {
 
 const SCREENS = [GuestScreen, KitchenScreen, FloorScreen, CashierScreen];
 
+/**
+ * One screen on the stage. It arrives from the side the scroll is coming from
+ * and leaves the way the scroll is going (.journey-screen in globals.css). While
+ * it leaves it is lifted out of the flow at the spot it held, so the next screen
+ * takes the stage at once and a fast scroll is never blocked.
+ */
+function StageScreen({ open, dir, children }: { open: boolean; dir: number; children: React.ReactNode }) {
+  const [mounted, on] = usePresence(open, 200);
+  const ref = useRef<HTMLDivElement>(null);
+  const top = useRef(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open) top.current = el.offsetTop;
+    else el.style.top = `${top.current}px`;
+  });
+  if (!mounted) return null;
+  return (
+    <div
+      ref={ref}
+      data-s={on ? "shown" : open ? "enter" : "leave"}
+      style={{ "--dir": dir } as React.CSSProperties}
+      className="journey-screen flex w-full justify-center"
+    >
+      {children}
+    </div>
+  );
+}
+
 export default function Journey() {
   const stage = useRef<HTMLDivElement>(null);
   // dir is +1 scrolling down the night, -1 scrolling back up it. A screen leaves
   // the way the scroll is going and the next arrives from the other side, so
   // going back plays the same path in reverse.
   const [[step, dir], setStep] = useState<[number, number]>([0, 1]);
-  const { scrollYProgress } = useScroll({ target: stage, offset: ["start start", "end end"] });
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const next = Math.min(3, Math.max(0, Math.floor(v * 4)));
-    setStep((cur) => (next === cur[0] ? cur : [next, next > cur[0] ? 1 : -1]));
-  });
-  const Screen = SCREENS[step];
+  // How far the stage has scrolled through the screen: 0 as its top reaches the
+  // top, 1 as its bottom reaches the bottom. Read at most once a frame.
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const el = stage.current;
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      const travel = box.height - window.innerHeight;
+      if (travel <= 0) return; // not on show (phones), or nothing to scroll through
+      const v = Math.min(1, Math.max(0, -box.top / travel));
+      const next = Math.min(3, Math.floor(v * 4));
+      setStep((cur) => (next === cur[0] ? cur : [next, next > cur[0] ? 1 : -1]));
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   return (
     <section id="how" data-chapter="paper" className="chapter-paper relative scroll-mt-20 pt-24 md:pt-40">
@@ -197,26 +247,11 @@ export default function Journey() {
                 ))}
               </ol>
               <div className="relative col-span-6 flex min-h-[464px] flex-col items-center justify-center">
-                {/* popLayout: the next screen starts at once instead of waiting for
-                    the last one to finish leaving, so a fast scroll is never blocked. */}
-                <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-                  <motion.div
-                    key={step}
-                    custom={dir}
-                    variants={{
-                      enter: (d: number) => ({ opacity: 0, y: 24 * d }),
-                      shown: { opacity: 1, y: 0 },
-                      leave: (d: number) => ({ opacity: 0, y: -16 * d, transition: { duration: 0.2 } }),
-                    }}
-                    initial="enter"
-                    animate="shown"
-                    exit="leave"
-                    transition={{ type: "spring", bounce: 0, duration: 0.45 }}
-                    className="flex w-full justify-center"
-                  >
+                {SCREENS.map((Screen, i) => (
+                  <StageScreen key={i} open={i === step} dir={dir}>
                     <Screen />
-                  </motion.div>
-                </AnimatePresence>
+                  </StageScreen>
+                ))}
                 <p className="mt-6 text-[16px] text-muted tabular-nums">{step + 1} of 4</p>
               </div>
             </div>

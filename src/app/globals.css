@@ -25,6 +25,14 @@
      springs back. Nothing on the site eases in. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* A critically damped spring, as a curve: off the mark gently, then it settles
+     with no overshoot. For a surface that slides into place (the phone menu, the
+     billing pill, the screen on the "four screens" stage). */
+  --ease-settle: cubic-bezier(0.33, 0.72, 0.13, 1);
+  /* A loose spring: a hair past the mark, then back. For a small thing landing. */
+  --ease-land: cubic-bezier(0.26, 0.15, 0.3, 1.55);
+  /* A plain fade with nothing travelling: the browser's "ease", a little shallower. */
+  --ease-fade: cubic-bezier(0.25, 0.1, 0.35, 1);
   --dur-press: 75ms;
   --dur-release: 160ms;
   --dur-expand: 350ms;
@@ -164,6 +172,93 @@ html[data-menu="open"] [data-umami-support] { display: none; }
 }
 
 /*
+ * Arrivals on scroll (ui/Reveal, ui/Headline). The start state is keyed on
+ * data-reveal; lib/motion's observer adds data-in when the part is about 88% of
+ * the way down the screen, once. Without script, layout.tsx's <noscript> rule
+ * shows every [data-reveal] in place.
+ */
+[data-reveal] {
+  /* Set here, on every one, so a part never inherits these from a part around it.
+     A component overrides --rv-delay and --rv-y inline. */
+  --rv-dur: 0.6s;
+  --rv-delay: 0s;
+  --rv-y: 20px;
+  transition: opacity var(--rv-dur) var(--ease-out) var(--rv-delay), transform var(--rv-dur) var(--ease-out) var(--rv-delay);
+}
+[data-reveal="rise"]:not([data-in]) { opacity: 0; transform: translateY(var(--rv-y)); }
+[data-reveal="scale"] { --rv-dur: 0.8s; }
+[data-reveal="scale"]:not([data-in]) { opacity: 0; transform: scale(1.06); }
+[data-reveal="fade"]:not([data-in]) { opacity: 0; }
+/* A headline's lines: data-in lands on their parent, each line carries its own delay. */
+[data-reveal="line"] { --rv-dur: 0.7s; }
+.headline-lines:not([data-in]) [data-reveal="line"] { transform: translateY(105%); }
+
+/*
+ * Things that come and go (lib/motion). A part that is only on the page while
+ * it is wanted mounts in its off state, turns [data-on], and is kept until its
+ * way out has finished.
+ */
+
+/* The phone menu (Nav): the scrim fades, the sheet rolls out of the bar. */
+.nav-scrim { opacity: 0; transition: opacity 200ms ease-out; }
+.nav-scrim[data-on] { opacity: 1; }
+.nav-sheet { transform: translateY(-100%); transition: transform var(--dur-expand) var(--ease-settle); }
+.nav-sheet[data-on] { transform: none; }
+
+/* A list row opening to its own height and folding to nothing (ui/Fold). The
+   row is a one-track grid going 0fr to 1fr; its one child is a bare clipping
+   box, because a track cannot close past its item's own padding. */
+.row-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--fold) var(--ease-out), opacity var(--fold) var(--ease-out);
+}
+.row-fold[data-on] { grid-template-rows: 1fr; opacity: 1; }
+.row-fold > div { min-height: 0; overflow: hidden; }
+
+/* "One order, four screens" (home/Journey). --dir is 1 scrolling down, -1 back up:
+   a screen arrives from the side the scroll comes from and leaves the way it goes.
+   Leaving, it is out of the flow (its top is set by the component), so the next
+   screen is not kept waiting. */
+.journey-screen { transition: opacity 450ms var(--ease-settle), transform 450ms var(--ease-settle); }
+.journey-screen[data-s="enter"] { opacity: 0; transform: translateY(calc(var(--dir) * 24px)); transition: none; }
+.journey-screen[data-s="leave"] {
+  position: absolute;
+  left: 0;
+  opacity: 0;
+  transform: translateY(calc(var(--dir) * -16px));
+  transition: opacity 200ms ease-out, transform 200ms ease-in-out;
+}
+
+/* Kitchen tickets (home/KitchenBoard): a new one drops in from just above, the
+   others slide to make room (lib/motion's useSlidingRows), one that is done fades. */
+@keyframes kb-in { from { opacity: 0; transform: translateY(-18px); } }
+.kb-ticket { transition: opacity 250ms ease-out, transform var(--flip, 450ms) var(--ease-out); }
+.kb-ticket.kb-in { animation: kb-in 450ms var(--ease-out); }
+.kb-ticket[data-leaving] { opacity: 0; }
+
+/* The count on a dish (home/TapToOrder): the new one pops in over the old one shrinking away. */
+@keyframes qty-in { from { opacity: 0; transform: scale(0.6); } }
+@keyframes qty-out { to { opacity: 0; transform: scale(0.6); } }
+@keyframes fade-out { to { opacity: 0; } }
+.qty-in { animation: qty-in 250ms var(--ease-out); }
+.qty-out { animation: qty-out 250ms var(--ease-out) forwards; } /* held at nothing until the component takes it away */
+
+/* A confirmation landing where the form was (sections/Contact, sections/TryUmami):
+   it fades in while it settles up from --land-y. */
+@keyframes land-fade { from { opacity: 0; } }
+@keyframes land-rise { from { transform: translateY(var(--land-y, 8px)); } }
+.land-in { animation: land-fade 300ms var(--ease-fade), land-rise 250ms var(--ease-land); }
+
+/* The billing switch's pill (sections/Pricing): it starts over the old choice
+   (set by the component) and this carries it to the new one. */
+.billing-pill {
+  transform-origin: 0 50%;
+  transition: transform var(--flip, var(--dur-expand)) var(--ease-settle), border-radius var(--flip, var(--dur-expand)) var(--ease-settle);
+}
+
+/*
  * Interface fragments. Everything inside [data-ui] is a true-size piece of the
  * real Umami product, so it keeps the product's own conventions (small radii,
  * 1px control borders, compact type). The page around it follows the page rules.
@@ -279,4 +374,17 @@ html[data-menu="open"] [data-umami-support] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; transition-delay: 0ms !important; }
   .sc-ring, .sc-tick, .um-pop { animation: none; }
+  /* Nothing travels, but a part that arrives or goes still fades, in place, as
+     it always has here. Delete this block and those land at once too. */
+  [data-reveal], .nav-scrim, .row-fold, .journey-screen, .kb-ticket {
+    transition-property: opacity !important;
+    transition-duration: var(--fade) !important;
+  }
+  [data-reveal] { --fade: var(--rv-dur); transition-delay: var(--rv-delay) !important; }
+  .nav-scrim, .journey-screen[data-s="leave"] { --fade: 200ms; }
+  .row-fold { --fade: var(--fold); }
+  .journey-screen { --fade: 450ms; transform: none !important; }
+  .kb-ticket { --fade: 250ms; }
+  .kb-ticket.kb-in, .qty-in, .land-in { animation-name: land-fade; }
+  .qty-out { animation-name: fade-out; }
 }

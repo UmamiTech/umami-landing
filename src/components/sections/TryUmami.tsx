@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import Container from "../ui/Container";
 import Headline from "../ui/Headline";
@@ -155,10 +154,9 @@ export default function TryUmami({ showReel = true }: { showReel?: boolean }) {
                 )}
               </form>
             ) : (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-8 max-w-md rounded-[24px] bg-white p-6"
+              <div
+                className="land-in mt-8 max-w-md rounded-[24px] bg-white p-6"
+                style={{ "--land-y": "10px" } as React.CSSProperties}
                 role="status"
               >
                 <LogoSuccess className="size-16" />
@@ -176,7 +174,7 @@ export default function TryUmami({ showReel = true }: { showReel?: boolean }) {
                 >
                   Go to sign in
                 </a>
-              </motion.div>
+              </div>
             )}
 
             <p className="mt-8 text-[16px] text-muted">
