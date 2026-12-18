@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { APP_URL } from "@/lib/app";
 
 /**
@@ -10,6 +10,12 @@ import { APP_URL } from "@/lib/app";
  * correct answer never leaves that server, so this component only reports which
  * tiles were tapped. Challenges are single-use — bump `refreshKey` after a
  * failed submit to pull a fresh one.
+ *
+ * The challenge is fetched when the form comes within a screen of the viewport,
+ * not on page load: this sits at the bottom of the homepage and of every
+ * keyword page, and most visitors never scroll to it. Each of them used to cost
+ * the app a request for a puzzle nobody saw (and an early challenge is an older
+ * one by the time the form is sent).
  *
  * It guards a form that creates a real restaurant in the production database,
  * which is why the trial form has one and the contact form doesn't.
@@ -31,6 +37,27 @@ export default function FoodCheck({
   const [selected, setSelected] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -55,9 +82,10 @@ export default function FoodCheck({
   }, []);
 
   useEffect(() => {
+    if (!near) return;
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshKey]);
+  }, [refreshKey, near]);
 
   function toggle(id: number) {
     setSelected((prev) => {
@@ -70,7 +98,7 @@ export default function FoodCheck({
   }
 
   return (
-    <div data-ui className="ui-card p-4">
+    <div ref={rootRef} data-ui className="ui-card p-4">
       <div className="mb-4 flex items-center justify-between gap-4">
         <span className="text-[16px] font-medium">
           {challenge ? challenge.prompt : "Quick food check"}

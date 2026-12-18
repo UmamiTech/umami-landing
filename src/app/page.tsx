@@ -13,6 +13,7 @@ import Footer from "@/components/sections/Footer";
 import { SITE_JSON_LD, jsonLd } from "@/lib/site";
 import { getCustomers } from "@/lib/customers";
 import { getDemoInfo } from "@/lib/demo";
+import { getFoundingOffer } from "@/lib/pricing";
 
 // Re-render at most hourly so new restaurants' logos (and any change to the
 // demo store) appear without a deploy. Must be a literal: Next reads route
@@ -20,7 +21,7 @@ import { getDemoInfo } from "@/lib/demo";
 export const revalidate = 3600;
 
 export default async function Home() {
-  const [feed, demo] = await Promise.all([getCustomers(), getDemoInfo()]);
+  const [feed, demo, founding] = await Promise.all([getCustomers(), getDemoInfo(), getFoundingOffer()]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(SITE_JSON_LD)} />
@@ -35,7 +36,7 @@ export default async function Home() {
         {/* The founder's story earns the price; the page then ends on the two
             things a visitor can do: start free, or talk to a person. */}
         <Story />
-        <Pricing />
+        <Pricing founding={founding} />
         <TryUmami />
         <Contact />
       </main>

@@ -8,7 +8,8 @@ import Reveal from "../ui/Reveal";
 import Button from "../ui/Button";
 import Roll from "../ui/Roll";
 import { cn, peso } from "@/lib/utils";
-import { APP_URL, PLAN_URL } from "@/lib/app";
+import { PLAN_URL } from "@/lib/app";
+import type { FoundingState } from "@/lib/pricing";
 
 /**
  * Every tier on this page is a real offer as of 2026-08-11.
@@ -23,8 +24,8 @@ import { APP_URL, PLAN_URL } from "@/lib/app";
  * MIRRORS the app's `default-plans.js`. A plan that is `contactSalesOnly` or
  * `comingSoon` there must match here, and vice versa — the app's subscribe
  * endpoint REFUSES both, so advertising one as buyable produces a dead end. The
- * live founding countdown is fetched (see useFoundingOffer) because it changes
- * on every signup; prices and feature bullets are static and kept in step by hand.
+ * live founding countdown is fetched on the server (`getFoundingOffer` in
+ * lib/pricing.ts, passed in as `founding`) because it changes on every signup; prices and feature bullets are static and kept in step by hand.
  *
  * Starter's feature list is the app's free-tier module gate
  * (`FREE_TIER_MODULES` in the Umami repo), and nothing else. No count is
@@ -120,53 +121,6 @@ const tiers = [
   },
 ];
 
-/**
- * Live founding-offer state, read from the app.
- *
- * Starter is free for the first 100 restaurants and ₱99/mo after that, and the
- * app is the only thing that knows how many places are left — it decrements on
- * every signup. `GET /api/billing/public/pricing` is unauthenticated and CORS-open
- * to this host precisely so this card can show the real number instead of a
- * figure that goes stale the day it is typed.
- *
- * FAILS SOFT on purpose: if the app is unreachable, the fetch is ignored and the
- * card renders exactly as it does today ("Free forever"). A marketing page must
- * never show a broken price because an API call timed out.
- */
-type FoundingState = {
-  left: number;
-  limit: number;
-  open: boolean;
-  starterPrice: number;
-};
-
-function useFoundingOffer(): FoundingState | null {
-  const [state, setState] = useState<FoundingState | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetch(`${APP_URL}/api/billing/public/pricing`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!alive || !d || typeof d.foundingSlotsRemaining !== "number") return;
-        setState({
-          left: d.foundingSlotsRemaining,
-          limit: d.foundingMemberLimit ?? 100,
-          open: !!d.foundingOfferOpen,
-          starterPrice: d.starterMonthlyPrice ?? 99,
-        });
-      })
-      .catch(() => {
-        /* keep the static card — never break the page over this */
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  return state;
-}
-
 /** The founding figure rolls up once to its value when it comes into view. */
 function RollingNumber({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -219,12 +173,11 @@ const Check = () => (
 
 const priceText = (n: number) => peso(n).replace(".00", "");
 
-export default function Pricing() {
+export default function Pricing({ founding = null }: { founding?: FoundingState | null }) {
   const [annual, setAnnual] = useState(false);
   // On a phone each tier's feature list is folded away until asked for; four
   // long lists stacked one under another is most of the page's length there.
   const [openTier, setOpenTier] = useState<string | null>(null);
-  const founding = useFoundingOffer();
 
   return (
     <section id="pricing" data-chapter="white" className="chapter-white relative scroll-mt-20 py-24 md:py-40">

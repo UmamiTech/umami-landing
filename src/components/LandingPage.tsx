@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/sections/Footer";
 import Pricing from "@/components/sections/Pricing";
+import { getFoundingOffer } from "@/lib/pricing";
 import TryUmami from "@/components/sections/TryUmami";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
@@ -54,8 +55,9 @@ const RELATED = [
   { slug: "free-trial", label: "Free trial" },
 ];
 
-export default function LandingPage({ slug }: { slug: string }) {
+export default async function LandingPage({ slug }: { slug: string }) {
   const p: LandingPageContent = LANDING_PAGES[slug];
+  const founding = p.showPricing ? await getFoundingOffer() : null;
 
   const structured = [
     {
@@ -164,7 +166,7 @@ export default function LandingPage({ slug }: { slug: string }) {
           </Container>
         </section>
 
-        {p.showPricing && <Pricing />}
+        {p.showPricing && <Pricing founding={founding} />}
 
         {/* FAQ */}
         <section className="relative pb-24 md:pb-32">

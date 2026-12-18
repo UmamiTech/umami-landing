@@ -97,7 +97,15 @@ export default function RootLayout({
         */}
         {/* The hero's live kitchen screen, the trial form and the chat bubble all talk to the app. */}
         <link rel="preconnect" href="https://app.umami.com.ph" />
-        <script async src="https://app.umami.com.ph/api/support/public/widget.js" />
+        {/* Loaded once the page has finished loading and the browser is idle: the
+            bubble is never needed for first paint, and as a plain async script it
+            competed with the hero for the network and the main thread. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var d=document,w=window;function go(){var s=d.createElement('script');s.async=true;s.src='https://app.umami.com.ph/api/support/public/widget.js';d.body.appendChild(s)}function idle(){if(w.requestIdleCallback)w.requestIdleCallback(go,{timeout:4000});else setTimeout(go,1500)}if(d.readyState==='complete')idle();else w.addEventListener('load',idle,{once:true})})()",
+          }}
+        />
         {/*
           Tweaks: live design panel, dev only (`next build` drops this branch).
           dev.bat starts its server, or `npm run tweaks` beside `npm run dev`.
